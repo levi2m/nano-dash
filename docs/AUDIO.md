@@ -27,3 +27,7 @@ Code: `core/audio/MicStatus.kt` (the status rule), `app/.../HeadsetMic.kt` (find
 - Whether DJI Mimo can take a separate audio track. Assume not: mix in another editor.
 - A track started from the watch while the phone is in a pocket (see above).
 - The built-in noise suppressor is not used yet; wind noise is best cleaned in the editor.
+
+## Trying it: the test build
+
+Add the label `test-build` to the pull request. The workflow `test-build.yml` builds a debug APK and publishes it as a GitHub **pre-release** `test-pr<number>-<run>` (remove and add the label again to rebuild after a push). It installs next to the real app as `io.github.levi2m.nanodash.test`, so it keeps its own tracks and needs the camera's approval again; it is not offered by "Check for updates". Install it with `adb install` or by opening the file on the phone. Delete the pre-release when done. Debug builds are not minified, so size and speed are not the real app's.

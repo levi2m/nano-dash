@@ -1,0 +1,88 @@
+name: test-build
+
+# A downloadable test build for a pull request, as a GitHub pre-release. Start it by adding the label "test-build" to a
+# pull request from a branch of this repository (remove and add the label again to rebuild). It is not a release:
+#  - it is a debug build, signed with a throw-away debug key, never the release key (no secret is used anywhere here);
+#  - its application id ends in ".test", so it installs next to the real app and keeps its own tracks;
+#  - the release is marked "pre-release", so "Check for updates" (the latest release) never offers it.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.label.name == 'test-build' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - name: Build the tests and the debug apps
+        run: ./gradlew :core:test :app:assembleDebug :wear:assembleDebug -PversionCode=${{ github.run_number }} --console=plain
+      - name: Collect the test build
+        id: meta
+        run: |
+          tag="test-pr${{ github.event.pull_request.number }}-${{ github.run_number }}"
+          [[ "$tag" =~ ^test-pr[0-9]+-[0-9]+$ ]] || { echo "unexpected tag: $tag" >&2; exit 1; }
+          bash ../scripts/check-no-internet.sh
+          out="$RUNNER_TEMP/dist"
+          mkdir "$out"
+          cp app/build/outputs/apk/debug/app-debug.apk "$out/nano-dash-$tag.apk"
+          (cd "$out" && sha256sum "nano-dash-$tag.apk" > "nano-dash-$tag.apk.sha256")
+          {
+            echo "**Test build, not a release.** Debug-signed, installs next to the real app as \`.test\` (its own tracks, its own camera approval)."
+            echo
+            echo "Pull request #${{ github.event.pull_request.number }}, commit \`${{ github.event.pull_request.head.sha }}\`. Untested features are named in the pull request."
+            echo
+            echo "SHA-256: \`$(cut -d' ' -f1 "$out/nano-dash-$tag.apk.sha256")\`"
+          } > "$out/notes.md"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-build-files
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  # Has a write token and no secrets, and runs none of the project's code: it only publishes what the build job made.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-build-files
+          path: dist
+      - name: Publish the pre-release
+        run: |
+          cd dist
+          sha256sum -c ./*.sha256
+          gh api "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA" > /dev/null
+          gh release create "$TAG" "nano-dash-$TAG.apk" "nano-dash-$TAG.apk.sha256" \
+            --verify-tag --prerelease --latest=false --title "Test build $TAG" --notes-file notes.md
