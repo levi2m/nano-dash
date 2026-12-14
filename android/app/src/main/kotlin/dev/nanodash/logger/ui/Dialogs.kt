@@ -57,6 +57,8 @@ internal fun SettingsDialog(
     onUnit: (SpeedUnit) -> Unit,
     quickStart: Boolean,
     onToggleQuickStart: () -> Unit,
+    headsetMic: Boolean,
+    onToggleHeadsetMic: () -> Unit,
     watchName: String?,
     watchSeen: Boolean,
     onChooseWatch: () -> Unit,
@@ -110,6 +112,17 @@ internal fun SettingsDialog(
                 if (quickStart) {
                     SettingRow("Watch", watchName ?: "None chosen", "Choose the watch", onChooseWatch)
                     SettingRow("Watch app", if (watchSeen) "Connected before" else "Not seen yet", "Show how to install the watch app", onWatchGuide)
+                }
+                SectionLabel("Helmet microphone", Modifier.padding(top = Space.m))
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(headsetMic, role = Role.Switch) { onToggleHeadsetMic() },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Show headset microphone status", style = NanoText.body, color = c.text)
+                        Text("Status only. Recording audio is not built yet", style = NanoText.label, color = c.textMuted)
+                    }
+                    Switch(headsetMic, null, colors = SwitchDefaults.colors(checkedTrackColor = c.fill, checkedThumbColor = c.onFill))
                 }
                 // An F-Droid install is updated by F-Droid, so the GitHub link is hidden there.
                 if (!BuildConfigInfo.fromFDroid(context)) {

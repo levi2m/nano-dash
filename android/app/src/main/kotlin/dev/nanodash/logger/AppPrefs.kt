@@ -35,6 +35,11 @@ object AppPrefs {
 
     fun setQuickStart(context: Context, on: Boolean) = prefs(context).edit { putBoolean("quick_start", on) }
 
+    /** Off by default. On, the dashboard shows whether the helmet headset's microphone is there. Nothing is recorded yet. */
+    fun headsetMic(context: Context): Boolean = prefs(context).getBoolean("headset_mic", false)
+
+    fun setHeadsetMic(context: Context, on: Boolean) = prefs(context).edit { putBoolean("headset_mic", on) }
+
     /** The paired device the rider chose as their watch; the phone serves no other device. Null until one is chosen. */
     fun watchAddress(context: Context): String? = prefs(context).getString("watch_address", null)
 

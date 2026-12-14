@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,6 +51,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.nanodash.core.audio.MicStatus
 import dev.nanodash.core.ride.HealthImport
 import dev.nanodash.core.ride.RideFolder
 import dev.nanodash.core.ride.RideSummary
@@ -58,6 +60,7 @@ import dev.nanodash.logger.AppPrefs
 import dev.nanodash.logger.BuildConfigInfo
 import dev.nanodash.logger.CameraController
 import dev.nanodash.logger.GpsReadiness
+import dev.nanodash.logger.HeadsetMic
 import dev.nanodash.logger.HealthConnectReader
 import dev.nanodash.logger.LoggerService
 import dev.nanodash.logger.Note
@@ -99,6 +102,13 @@ fun LoggerScreen() {
         gps = GpsReadiness.of(context)
         resumes++
         onPauseOrDispose { }
+    }
+
+    var headsetMic by remember { mutableStateOf(AppPrefs.headsetMic(context)) }
+    var headsetPresent by remember { mutableStateOf(HeadsetMic.present(context)) }
+    DisposableEffect(Unit) {
+        val stop = HeadsetMic.watch(context) { headsetPresent = HeadsetMic.present(context) }
+        onDispose(stop)
     }
 
     fun fileFailed() {
@@ -230,7 +240,7 @@ fun LoggerScreen() {
         verticalArrangement = Arrangement.spacedBy(Space.l),
     ) {
         item { Header { settings = true } }
-        item { RidePanel(ui, cam, now, gps, unit) }
+        item { RidePanel(ui, cam, now, gps, unit, MicStatus.of(headsetMic, headsetPresent)) }
         item {
             ActionArea(
                 ui,
@@ -367,6 +377,8 @@ fun LoggerScreen() {
             onUnit = { unit = it; AppPrefs.setSpeedUnit(context, it) },
             quickStart = quickStart,
             onToggleQuickStart = ::toggleQuickStart,
+            headsetMic = headsetMic,
+            onToggleHeadsetMic = { headsetMic = !headsetMic; AppPrefs.setHeadsetMic(context, headsetMic) },
             watchName = watchName,
             watchSeen = AppPrefs.watchSeen(context) > 0,
             onChooseWatch = { chooseWatch = true },

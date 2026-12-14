@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import dev.nanodash.core.ride.SpeedUnit
 import dev.nanodash.core.watch.WatchFormat
 import dev.nanodash.logger.CameraUi
+import dev.nanodash.core.audio.MicStatus
 import dev.nanodash.logger.GpsReadiness
 import dev.nanodash.logger.RideUiState
 import dev.nanodash.logger.ui.components.ButtonKind
@@ -35,7 +36,7 @@ import dev.nanodash.logger.ui.theme.Space
 import dev.nanodash.logger.ui.theme.nanoColors
 
 @Composable
-internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadiness, unit: SpeedUnit) {
+internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadiness, unit: SpeedUnit, mic: MicStatus) {
     val c = nanoColors
     Panel {
         if (ui.recording) {
@@ -106,6 +107,7 @@ internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadin
             else -> "Logging, ${"%,d".format(ui.imuSamples)} samples" to Health.Ok
         }
         StatusRow("Motion sensors", motionValue, motionHealth)
+        StatusRow("Microphone", mic.text, when (mic) { MicStatus.Off -> Health.Off; MicStatus.WaitingForHeadset -> Health.Wait; MicStatus.Ready -> Health.Ok })
         }
     }
 }
