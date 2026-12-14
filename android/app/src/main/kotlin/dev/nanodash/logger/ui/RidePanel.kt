@@ -107,7 +107,12 @@ internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadin
             else -> "Logging, ${"%,d".format(ui.imuSamples)} samples" to Health.Ok
         }
         StatusRow("Motion sensors", motionValue, motionHealth)
-        StatusRow("Microphone", mic.text, when (mic) { MicStatus.Off -> Health.Off; MicStatus.WaitingForHeadset -> Health.Wait; MicStatus.Ready -> Health.Ok })
+        StatusRow("Microphone", mic.text, when (mic) {
+            MicStatus.Off -> Health.Off
+            MicStatus.NeedsPermission, MicStatus.WaitingForHeadset -> Health.Wait
+            MicStatus.Ready, MicStatus.Recording -> Health.Ok
+            MicStatus.Lost -> Health.Bad
+        })
         }
     }
 }

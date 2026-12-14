@@ -48,6 +48,7 @@ import dev.nanodash.core.watch.WatchProtocol
 import dev.nanodash.core.watch.WatchState
 import dev.nanodash.core.ride.ClockSkew
 import dev.nanodash.core.ride.GnssCsv
+import dev.nanodash.core.ride.AudioStop
 import dev.nanodash.core.ride.GnssFix
 import dev.nanodash.core.ride.LogEvent
 import dev.nanodash.core.ride.LogKey
@@ -97,6 +98,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
     @Volatile private var writeFailed = false
     /** True from Stop until the files are written and the service is switched off. */
     @Volatile private var saving = false
+    private var audio: AudioRecorder? = null
     /** A Stop from the watch was accepted and is queued on the main thread; a Start now would be undone by it (see [ServiceRules.watchStart]). */
     @Volatile private var stopPending = false
     /** A Start from the watch was accepted and is queued; a Stop that arrives now is queued behind it instead of being lost. */
@@ -117,6 +119,8 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
         var cameraJob: Job? = null
         /** Phone UTC clock minus GPS time over this ride, in ms; null when it cannot be told. */
         @Volatile var skewMs: Long? = null
+        /** When the headset recording began; null when there was none. */
+        @Volatile var audioStart: Stamp? = null
 
         init {
             gnss.write(GnssCsv.HEADER + "\n")
@@ -162,14 +166,31 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
 
     /** The foreground types this service may use now. Connected-device needs the Bluetooth connect permission. */
     @SuppressLint("InlinedApi")
-    private fun foregroundTypes(): Int {
+    private fun foregroundTypes(withMic: Boolean): Int {
         var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        if (withMic && AppPrefs.headsetMic(this) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        }
         if (Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         }
         return types
     }
 
+
+    /**
+     * Goes to the foreground with the microphone type when audio is switched on. Android refuses that type when the app is not on screen
+     * (a Start from the watch with the phone in a pocket), and then the service must still run for the GPS, so it retries without it.
+     * Returns whether the microphone type was granted. Throws [SecurityException] when even the location type is refused.
+     */
+    private fun enterForeground(n: Notification): Boolean {
+        val withMic = foregroundTypes(true)
+        if (withMic != foregroundTypes(false)) {
+            try { ServiceCompat.startForeground(this, NOTIFICATION_ID, n, withMic); return true } catch (e: SecurityException) { /* fall through */ }
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, n, foregroundTypes(false))
+        return false
+    }
 
     /** Started while the app is on screen, so Android lets it keep the location type. A Start from the watch then needs no new foreground start. */
     private fun arm() {
@@ -190,7 +211,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
 
     private fun showArmed() {
         try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, readyNotification(), foregroundTypes())
+            enterForeground(readyNotification())
         } catch (e: SecurityException) {   // the location or notification permission was withdrawn: nothing to arm
             armed = false
             stopWatchLink()
@@ -268,8 +289,8 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
         writeFailed = false
         ensureChannel()
         // Must follow startForegroundService() within a few seconds, so do it before anything else.
-        try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification("Starting"), foregroundTypes())
+        val micAllowed = try {
+            enterForeground(notification("Starting"))
         } catch (e: SecurityException) {   // Android 14 and later refuse the location type without the permission
             RideStore.update { it.copy(message = Note("Location permission is missing.", needsSettings = true)) }
             armed = false
@@ -323,7 +344,45 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
 
         RideStore.update { RideUiState(recording = true, startedUtcMillis = startUtc) }
         notify("Recording a track")
+        startAudio(s, micAllowed)   // before the camera, whose start can take seconds, so the audio is not held back by it
         startCamera(s)
+    }
+
+    /** Starts the headset recording when the rider switched it on. A reason it cannot is logged and shown; the track goes on without audio. */
+    private fun startAudio(s: Session, micAllowed: Boolean) {
+        if (!AppPrefs.headsetMic(this)) return
+        val why = when {
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED -> "Microphone permission is missing."
+            !micAllowed -> "Android only lets audio start while the app is on screen."
+            !HeadsetMic.present(this) -> "No Bluetooth headset microphone was found."
+            else -> null
+        }
+        val rec = AudioRecorder(this)
+        val start = if (why == null) rec.start(File(s.dir, RideLog.AUDIO)) { onAudioLost(s) } else null
+        if (start == null) {
+            val reason = why ?: "The headset microphone could not be opened."
+            s.event(JSONObject().put(LogKey.EVENT, LogEvent.AUDIO_NOT_STARTED).put(LogKey.REASON, reason))
+            RideStore.update { it.copy(audioLost = true, message = Note("No audio on this track. $reason")) }
+            return
+        }
+        audio = rec
+        s.audioStart = start
+        s.event(JSONObject().put(LogKey.EVENT, LogEvent.AUDIO_START).put(LogKey.UTC_MS, start.utcMillis).put(LogKey.ELAPSED_NS, start.monoNanos))
+        RideStore.update { it.copy(audioRecording = true) }
+    }
+
+    /** Main thread. The audio ends where the headset went; the track, GPS and cameras carry on. */
+    private fun onAudioLost(s: Session) {
+        if (session !== s) return
+        stopAudio(s, AudioStop.HEADSET_LOST)
+        RideStore.update { it.copy(audioLost = true, message = Note("Headset lost. Audio stopped; the track goes on.")) }
+    }
+
+    private fun stopAudio(s: Session, reason: String) {
+        val end = audio?.stop() ?: return
+        audio = null
+        s.event(JSONObject().put(LogKey.EVENT, LogEvent.AUDIO_STOP).put(LogKey.REASON, reason).put(LogKey.UTC_MS, end.utcMillis).put(LogKey.ELAPSED_NS, end.monoNanos))
+        RideStore.update { it.copy(audioRecording = false) }
     }
 
     /**
@@ -382,6 +441,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
             return
         }
         session = null
+        stopAudio(s, AudioStop.STOPPED)
         sensorManager.unregisterListener(this)
         locationManager.removeUpdates(this)
         locationManager.unregisterGnssStatusCallback(gnssCallback)
@@ -392,7 +452,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
         thread = null
         // Until the thread below is done, a new ride must not start: its end would switch this service off under the new ride.
         saving = true
-        RideStore.update { it.copy(recording = false, saving = true, message = Note("Saving the track", problem = false)) }
+        RideStore.update { it.copy(recording = false, saving = true, audioRecording = false, audioLost = false, message = Note("Saving the track", problem = false)) }
         notify("Saving the track")
 
         Thread {
@@ -452,7 +512,8 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
                         .put(LogKey.FIT_SHIFT_MS, shift).put(LogKey.PHONE_MINUS_GPS_MS, skewMs ?: 0)
                         .put(LogKey.COMMAND_SENT, stampJson(stop.commandSent)).put(LogKey.REPLY, stampJson(stop.replyAt))
                         .put(LogKey.FLAG_CLEARED, stampJson(stop.flagClearedAt))
-                        .put(LogKey.CLIP_SPAN, spanJson(span)),
+                        .put(LogKey.CLIP_SPAN, spanJson(span))
+                        .apply { val a = s.audioStart; if (a != null && span != null) put(LogKey.VIDEO_MINUS_AUDIO_MS, span.startUtcMillis - a.utcMillis) },
                 )
             }
             val note = listOfNotNull(CameraNotes.stopNote(toStop.size, unconfirmed), ServiceRules.strayStopNote(untimed)).joinToString(" ")
@@ -552,6 +613,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
         sensorManager.unregisterListener(this)
         runCatching { locationManager.removeUpdates(this) }
         wakeLock?.let { if (it.isHeld) it.release() }
+        runCatching { audio?.stop() }
         session?.let { runCatching { it.close() } }
         stopWatchLink()
         if (instance === this) instance = null

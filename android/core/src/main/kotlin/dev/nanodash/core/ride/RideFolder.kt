@@ -40,7 +40,7 @@ object RideFolder {
     fun readTextCapped(file: File, maxBytes: Long = MAX_TEXT_BYTES): String? =
         if (file.isFile && file.length() <= maxBytes) file.readText() else null
 
-    private val SHARED = listOf(RideLog.GNSS, RideLog.IMU, RideLog.EVENTS, RideLog.META, RideLog.HEALTH)
+    private val SHARED = listOf(RideLog.GNSS, RideLog.IMU, RideLog.EVENTS, RideLog.META, RideLog.HEALTH, RideLog.AUDIO)
     private val START = Regex("\"${LogKey.START_UTC_MS}\"\\s*:\\s*(\\d+)")
     private val END = Regex("\"${LogKey.END_UTC_MS}\"\\s*:\\s*(\\d+)")
     private val FIXES = Regex("\"${LogKey.GNSS_FIXES}\"\\s*:\\s*(\\d+)")

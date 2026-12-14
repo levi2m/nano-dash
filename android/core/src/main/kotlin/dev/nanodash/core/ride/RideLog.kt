@@ -8,6 +8,9 @@ object RideLog {
     const val META = "meta.json"
     const val HEALTH = "health.csv"
 
+    /** The helmet headset microphone, when the rider switched it on: AAC in an MPEG-4 file. */
+    const val AUDIO = "audio.m4a"
+
     /** The list's cache of a finished ride's route and figures; never shared. */
     const val ROUTE_CACHE = "route.txt"
 
@@ -53,6 +56,9 @@ object LogKey {
     const val IMU_EVENTS_BY_SENSOR_TYPE = "imu_events_by_sensor_type"
     const val FIT_WRITTEN = "fit_written"
     const val FIT_SAMPLES = "fit_samples"
+    const val REASON = "reason"
+    /** In a camera_stop event: the clip's estimated start minus the audio's start, in ms. Positive: the audio began first, so trim that much off its front. */
+    const val VIDEO_MINUS_AUDIO_MS = "video_minus_audio_start_ms"
 }
 
 /** The `event` values of `events.jsonl`. */
@@ -62,6 +68,17 @@ object LogEvent {
     const val CAMERA_START_REJECTED = "camera_start_rejected"
     const val CAMERA_STOP = "camera_stop"
     const val CAMERA_STOP_UNTIMED = "camera_stop_untimed"
+    const val AUDIO_START = "audio_start"
+    const val AUDIO_NOT_STARTED = "audio_not_started"
+    /** [LogKey.REASON] is [AudioStop.STOPPED], [AudioStop.HEADSET_LOST] or [AudioStop.ERROR]. */
+    const val AUDIO_STOP = "audio_stop"
+}
+
+/** Why the audio ended. */
+object AudioStop {
+    const val STOPPED = "stopped"
+    const val HEADSET_LOST = "headset_lost"
+    const val ERROR = "error"
 }
 
 /** `gnss.csv`: one line per GPS fix, written by the service and read back to rebuild the .fit. */

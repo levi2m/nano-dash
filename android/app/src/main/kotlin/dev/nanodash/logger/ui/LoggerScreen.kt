@@ -105,6 +105,11 @@ fun LoggerScreen() {
     }
 
     var headsetMic by remember { mutableStateOf(AppPrefs.headsetMic(context)) }
+    val micPermitted = remember(resumes) { ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED }
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) { headsetMic = true; AppPrefs.setHeadsetMic(context, true) }
+        else RideStore.update { it.copy(message = Note("Recording the headset needs the microphone permission. Allow it in settings.", needsSettings = true)) }
+    }
     var headsetPresent by remember { mutableStateOf(HeadsetMic.present(context)) }
     DisposableEffect(Unit) {
         val stop = HeadsetMic.watch(context) { headsetPresent = HeadsetMic.present(context) }
@@ -240,7 +245,7 @@ fun LoggerScreen() {
         verticalArrangement = Arrangement.spacedBy(Space.l),
     ) {
         item { Header { settings = true } }
-        item { RidePanel(ui, cam, now, gps, unit, MicStatus.of(headsetMic, headsetPresent)) }
+        item { RidePanel(ui, cam, now, gps, unit, MicStatus.of(headsetMic, micPermitted, headsetPresent, ui.audioRecording, ui.audioLost)) }
         item {
             ActionArea(
                 ui,
@@ -378,7 +383,10 @@ fun LoggerScreen() {
             quickStart = quickStart,
             onToggleQuickStart = ::toggleQuickStart,
             headsetMic = headsetMic,
-            onToggleHeadsetMic = { headsetMic = !headsetMic; AppPrefs.setHeadsetMic(context, headsetMic) },
+            onToggleHeadsetMic = {
+                if (!headsetMic && !micPermitted) micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                else { headsetMic = !headsetMic; AppPrefs.setHeadsetMic(context, headsetMic) }
+            },
             watchName = watchName,
             watchSeen = AppPrefs.watchSeen(context) > 0,
             onChooseWatch = { chooseWatch = true },

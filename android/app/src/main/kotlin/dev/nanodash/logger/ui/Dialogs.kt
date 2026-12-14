@@ -119,8 +119,8 @@ internal fun SettingsDialog(
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Show headset microphone status", style = NanoText.body, color = c.text)
-                        Text("Status only. Recording audio is not built yet", style = NanoText.label, color = c.textMuted)
+                        Text("Record the headset microphone", style = NanoText.body, color = c.text)
+                        Text("Saves audio.m4a with each track. Music may sound like a phone call while it records", style = NanoText.label, color = c.textMuted)
                     }
                     Switch(headsetMic, null, colors = SwitchDefaults.colors(checkedTrackColor = c.fill, checkedThumbColor = c.onFill))
                 }

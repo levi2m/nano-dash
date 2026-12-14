@@ -1,0 +1,29 @@
+# Helmet headset microphone
+
+Idea: record the rider's Bluetooth helmet headset on the phone while the track runs, so the audio can be lined up with the video in an editor. This file says what is built, what is decided, and what is not proven.
+
+**Status: built, never run on a real phone and headset.** CI builds and lints it; nothing about routing, quality or sync has been observed.
+
+## How it works
+
+- Off by default. Switching it on in Settings asks for the microphone permission (`RECORD_AUDIO`).
+- A "Microphone" row on the main screen: `Off in settings`, `Needs microphone permission`, `Waiting for the headset`, `Headset ready`, `Recording`, `Audio stopped`. The words carry the meaning, not only the light.
+- When a track starts, `LoggerService` starts `AudioRecorder` before it waits on the cameras. It routes the call audio to the Bluetooth headset (`setCommunicationDevice` on Android 12 and later; the older SCO calls before that) and records with `MediaRecorder`: AAC, mono, 16 kHz, 32 kbit/s, source `VOICE_COMMUNICATION`, into `audio.m4a` in the track folder (about 15 MB an hour). Android has no MP3 encoder; MP3 would need a library.
+- **If the headset disconnects, the audio stops at that point.** There is no fallback to the phone's microphone. The track, GPS and cameras go on; the row says `Audio stopped` and a note says why.
+- If audio cannot start (no permission, no headset, Android refuses it), the track starts without it and says so. A Start from the watch with the phone in a pocket may be refused the microphone service type by Android 14 and later; then the track runs without audio (unchecked).
+- `events.jsonl` gets `audio_start` (UTC and elapsed time, the same two clocks as a GPS fix), `audio_stop` (reason `stopped`, `headset_lost` or `error`) or `audio_not_started`. Each `camera_stop` event gets `video_minus_audio_start_ms`: the clip's estimated start minus the audio's start. Positive means the audio began first: trim that much off its front. It is an estimate; see "Not proven".
+- `audio.m4a` is part of the track's files: Share, Export and Delete treat it like `gnss.csv`.
+- Permissions: `RECORD_AUDIO`, `FOREGROUND_SERVICE_MICROPHONE`, and `MODIFY_AUDIO_SETTINGS` (Android 11 and older only, for the legacy headset link). Still no internet. `ManifestPolicyTest` pins them.
+
+Code: `core/audio/MicStatus.kt` (the status rule), `app/.../HeadsetMic.kt` (finds the headset), `app/.../AudioRecorder.kt` (routes and records), `LoggerService.startAudio` and `stopAudio`.
+
+## Not proven (label as such)
+
+- That Android lists your headset's microphone before a call or recording starts, and that the row turns green and back when it connects and disconnects.
+- That the recording really comes from the headset and not the phone's microphone. Check by listening.
+- Music quality while recording. Most headsets switch to call quality (mono) when the microphone opens, so the music in the helmet will sound like a call for the whole track. LE Audio headsets may not.
+- Bluetooth delay (often 100 to 300 ms, unmeasured) and the error in the audio start stamp, so how well `video_minus_audio_start_ms` lines up. A clap at the start stays the reliable check. Measure before trusting it.
+- Android 11 and older: the headset link opens asynchronously, so the first moments may be silent.
+- Whether DJI Mimo can take a separate audio track. Assume not: mix in another editor.
+- A track started from the watch while the phone is in a pocket (see above).
+- The built-in noise suppressor is not used yet; wind noise is best cleaned in the editor.
