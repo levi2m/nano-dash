@@ -27,6 +27,15 @@ class RideFolderTest {
     }
 
     @Test
+    fun theAudioFileIsPartOfTheRideSoSharingAndSizeIncludeIt() {
+        val dir = ride("ride-20261103T100000Z", 5, finished = true)
+        File(dir, RideLog.AUDIO).writeBytes(ByteArray(4096))
+        val s = RideFolder.summarize(dir)
+        assertTrue(s.files.any { it.name == RideLog.AUDIO })
+        assertTrue(s.sizeKb >= 4)
+    }
+
+    @Test
     fun listsNewestFirstAndSummarisesAFinishedRide() {
         ride("ride-20261103T100000Z", 30, finished = true)
         val newer = ride("ride-20261103T120000Z", 12, finished = true,

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.core.net.toUri
 import dev.nanodash.core.ride.SpeedUnit
 import dev.nanodash.logger.BuildConfigInfo
+import dev.nanodash.logger.VoiceMode
 import dev.nanodash.logger.ui.components.SectionLabel
 import dev.nanodash.logger.ui.theme.NanoText
 import dev.nanodash.logger.ui.theme.Radius
@@ -57,6 +58,10 @@ internal fun SettingsDialog(
     onUnit: (SpeedUnit) -> Unit,
     quickStart: Boolean,
     onToggleQuickStart: () -> Unit,
+    headsetMic: Boolean,
+    onToggleHeadsetMic: () -> Unit,
+    voiceMode: VoiceMode,
+    onVoiceMode: (VoiceMode) -> Unit,
     watchName: String?,
     watchSeen: Boolean,
     onChooseWatch: () -> Unit,
@@ -110,6 +115,43 @@ internal fun SettingsDialog(
                 if (quickStart) {
                     SettingRow("Watch", watchName ?: "None chosen", "Choose the watch", onChooseWatch)
                     SettingRow("Watch app", if (watchSeen) "Connected before" else "Not seen yet", "Show how to install the watch app", onWatchGuide)
+                }
+                SectionLabel("Helmet microphone", Modifier.padding(top = Space.m))
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(headsetMic, role = Role.Switch) { onToggleHeadsetMic() },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Record the headset microphone", style = NanoText.body, color = c.text)
+                        Text("Saves audio.m4a with each track. Music may sound like a phone call while it records", style = NanoText.label, color = c.textMuted)
+                    }
+                    Switch(headsetMic, null, colors = SwitchDefaults.colors(checkedTrackColor = c.fill, checkedThumbColor = c.onFill))
+                }
+                if (headsetMic) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Voice", style = NanoText.body, color = c.text)
+                        Row(
+                            Modifier.clip(RoundedCornerShape(Radius.control)).background(c.bg).selectableGroup()
+                                .semantics { contentDescription = "Voice processing" },
+                        ) {
+                            VoiceMode.entries.forEach { option ->
+                                val selected = option == voiceMode
+                                Box(
+                                    Modifier.heightIn(min = 48.dp)
+                                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onVoiceMode(option) })
+                                        .background(if (selected) c.fill else c.bg).padding(horizontal = Space.m),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        option.label,
+                                        style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),
+                                        color = if (selected) c.onFill else c.textSecondary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Text(voiceMode.hint, style = NanoText.label, color = c.textMuted)
                 }
                 // An F-Droid install is updated by F-Droid, so the GitHub link is hidden there.
                 if (!BuildConfigInfo.fromFDroid(context)) {
