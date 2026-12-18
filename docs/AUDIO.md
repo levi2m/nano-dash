@@ -8,12 +8,23 @@ Idea: record the rider's Bluetooth helmet headset on the phone while the track r
 
 - Off by default. Switching it on in Settings asks for the microphone permission (`RECORD_AUDIO`).
 - A "Microphone" row on the main screen: `Off in settings`, `Needs microphone permission`, `Waiting for the headset`, `Headset ready`, `Recording`, `Audio stopped`. The words carry the meaning, not only the light.
-- When a track starts, `LoggerService` starts `AudioRecorder` before it waits on the cameras. It routes the call audio to the Bluetooth headset (`setCommunicationDevice` on Android 12 and later; the older SCO calls before that) and records with `MediaRecorder`: AAC, mono, 16 kHz, 32 kbit/s, source `VOICE_COMMUNICATION`, into `audio.m4a` in the track folder (about 15 MB an hour). Android has no MP3 encoder; MP3 would need a library.
+- When a track starts, `LoggerService` starts `AudioRecorder` before it waits on the cameras. It routes the call audio to the Bluetooth headset (`setCommunicationDevice` on Android 12 and later; the older SCO calls before that) and records with `MediaRecorder`: AAC, mono, 16 kHz, 32 kbit/s, source chosen in Settings, "Voice" (see below), into `audio.m4a` in the track folder (about 15 MB an hour). Android has no MP3 encoder; MP3 would need a library.
 - **If the headset disconnects, the audio stops at that point.** There is no fallback to the phone's microphone. The track, GPS and cameras go on; the row says `Audio stopped` and a note says why.
 - If audio cannot start (no permission, no headset, Android refuses it), the track starts without it and says so. A Start from the watch with the phone in a pocket may be refused the microphone service type by Android 14 and later; then the track runs without audio (unchecked).
 - `events.jsonl` gets `audio_start` (UTC and elapsed time, the same two clocks as a GPS fix), `audio_stop` (reason `stopped`, `headset_lost` or `error`) or `audio_not_started`. Each `camera_stop` event gets `video_minus_audio_start_ms`: the clip's estimated start minus the audio's start. Positive means the audio began first: trim that much off its front. It is an estimate; see "Not proven".
 - `audio.m4a` is part of the track's files: Share, Export and Delete treat it like `gnss.csv`.
 - Permissions: `RECORD_AUDIO`, `FOREGROUND_SERVICE_MICROPHONE`, and `MODIFY_AUDIO_SETTINGS` (Android 11 and older only, for the legacy headset link). Still no internet. `ManifestPolicyTest` pins them.
+
+## Voice setting
+
+First test ride (Samsung SM-S938B, Android 17, one Bluetooth helmet headset, three tracks of 1.5 to 5 minutes, source `VOICE_COMMUNICATION`): the rider found the audio far too loud to use. Measured on the files: mean level -15 to -18 dB, and the loudest moment of a second within 1 dB of full scale in 26 to 45 % of seconds, with almost no hard clipping. Likely cause: the call source applies automatic gain. Not confirmed.
+
+So Settings has a "Voice" choice, shown when the headset microphone is on. Each choice is one Android audio source; `events.jsonl` `audio_start` records which (`voice`).
+- `Clean`: `VOICE_COMMUNICATION` (call processing: echo, noise reduction, automatic gain).
+- `Natural` (default): `VOICE_RECOGNITION`. Untested.
+- `Raw`: `MIC`, no processing asked for. Untested.
+
+Whether Natural or Raw sounds better on a ride is not measured: ride once per choice and compare.
 
 Code: `core/audio/MicStatus.kt` (the status rule), `app/.../HeadsetMic.kt` (finds the headset), `app/.../AudioRecorder.kt` (routes and records), `LoggerService.startAudio` and `stopAudio`.
 

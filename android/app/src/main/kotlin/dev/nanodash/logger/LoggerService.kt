@@ -358,7 +358,8 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
             else -> null
         }
         val rec = AudioRecorder(this)
-        val start = if (why == null) rec.start(File(s.dir, RideLog.AUDIO)) { onAudioLost(s) } else null
+        val mode = AppPrefs.voiceMode(this)
+        val start = if (why == null) rec.start(File(s.dir, RideLog.AUDIO), mode) { onAudioLost(s) } else null
         if (start == null) {
             val reason = why ?: "The headset microphone could not be opened."
             s.event(JSONObject().put(LogKey.EVENT, LogEvent.AUDIO_NOT_STARTED).put(LogKey.REASON, reason))
@@ -367,7 +368,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
         }
         audio = rec
         s.audioStart = start
-        s.event(JSONObject().put(LogKey.EVENT, LogEvent.AUDIO_START).put(LogKey.UTC_MS, start.utcMillis).put(LogKey.ELAPSED_NS, start.monoNanos))
+        s.event(JSONObject().put(LogKey.EVENT, LogEvent.AUDIO_START).put(LogKey.UTC_MS, start.utcMillis).put(LogKey.ELAPSED_NS, start.monoNanos).put(LogKey.VOICE, mode.name.lowercase()))
         RideStore.update { it.copy(audioRecording = true) }
     }
 

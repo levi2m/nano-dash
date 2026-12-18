@@ -57,6 +57,7 @@ object LogKey {
     const val FIT_WRITTEN = "fit_written"
     const val FIT_SAMPLES = "fit_samples"
     const val REASON = "reason"
+    const val VOICE = "voice"   // audio_start: the voice mode the headset microphone was recorded with
     /** In a camera_stop event: the clip's estimated start minus the audio's start, in ms. Positive: the audio began first, so trim that much off its front. */
     const val VIDEO_MINUS_AUDIO_MS = "video_minus_audio_start_ms"
 }

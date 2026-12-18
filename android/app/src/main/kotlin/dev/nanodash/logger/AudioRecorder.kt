@@ -20,7 +20,7 @@ class AudioRecorder(private val context: Context) {
 
     /** The moment recording began, on the same two clocks as a GPS fix; null when it could not start. */
     @Suppress("DEPRECATION")
-    fun start(file: File, onLost: () -> Unit): Stamp? {
+    fun start(file: File, mode: VoiceMode, onLost: () -> Unit): Stamp? {
         val device = HeadsetMic.device(context) ?: return null
         val routed = if (Build.VERSION.SDK_INT >= 31) {
             audio.mode = AudioManager.MODE_IN_COMMUNICATION
@@ -34,7 +34,7 @@ class AudioRecorder(private val context: Context) {
         if (!routed) { unroute(); return null }
         val r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else MediaRecorder()
         try {
-            r.setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+            r.setAudioSource(mode.source)
             r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             r.setAudioChannels(1)

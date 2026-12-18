@@ -105,6 +105,7 @@ fun LoggerScreen() {
     }
 
     var headsetMic by remember { mutableStateOf(AppPrefs.headsetMic(context)) }
+    var voiceMode by remember { mutableStateOf(AppPrefs.voiceMode(context)) }
     val micPermitted = remember(resumes) { ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED }
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) { headsetMic = true; AppPrefs.setHeadsetMic(context, true) }
@@ -387,6 +388,8 @@ fun LoggerScreen() {
                 if (!headsetMic && !micPermitted) micLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 else { headsetMic = !headsetMic; AppPrefs.setHeadsetMic(context, headsetMic) }
             },
+            voiceMode = voiceMode,
+            onVoiceMode = { voiceMode = it; AppPrefs.setVoiceMode(context, it) },
             watchName = watchName,
             watchSeen = AppPrefs.watchSeen(context) > 0,
             onChooseWatch = { chooseWatch = true },
