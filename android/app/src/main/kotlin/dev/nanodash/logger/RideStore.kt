@@ -17,6 +17,9 @@ data class RideUiState(
     val imuSamples: Long = 0,
     val message: Note? = null,
     val cameraNote: Note? = null,
+    /** The headset microphone is being recorded now, or stopped (or never started) with a track under way. */
+    val audioRecording: Boolean = false,
+    val audioLost: Boolean = false,
 )
 
 /** One line under the Start button. [problem] colours it amber; [needsSettings] adds the shortcut to the app's settings. */

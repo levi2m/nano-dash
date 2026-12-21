@@ -33,6 +33,11 @@ android {
     }
 
     buildTypes {
+        // A test build installs next to the real app instead of over it (a different signature cannot update it, and uninstalling would delete the tracks).
+        debug {
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

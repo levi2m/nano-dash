@@ -19,6 +19,10 @@
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- keeps the CPU awake so motion sensor events keep arriving with the screen off during a ride -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The helmet headset's microphone, only when the rider switches it on in Settings. Nothing is sent anywhere. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" android:maxSdkVersion="30" />
 
     <!-- Heart rate from Health Connect (Android 14 and later), read only, asked for when the rider taps "Add health data" on a ride. -->
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
@@ -67,7 +71,7 @@
         <service
             android:name=".LoggerService"
             android:exported="false"
-            android:foregroundServiceType="location|connectedDevice" />
+            android:foregroundServiceType="location|connectedDevice|microphone" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -70,6 +70,20 @@ class ManifestPolicyTest {
     }
 
     @Test
+    fun theMicrophoneIsTheOnlyAudioPermissionAndTheServiceDeclaresItsType() {
+        val doc = parse(File(main, "AndroidManifest.xml"))
+        val audio = permissions(doc).filter { it.contains("AUDIO") || it.contains("MICROPHONE") }.toSet()
+        assertEquals(
+            setOf("android.permission.RECORD_AUDIO", "android.permission.FOREGROUND_SERVICE_MICROPHONE", "android.permission.MODIFY_AUDIO_SETTINGS"),
+            audio,
+        )
+        val service = (0 until doc.getElementsByTagName("service").length).map { doc.getElementsByTagName("service").item(it).attributes }
+            .first { it.getNamedItemNS(androidNs, "name").nodeValue == ".LoggerService" }
+        assertEquals("location|connectedDevice|microphone", service.getNamedItemNS(androidNs, "foregroundServiceType").nodeValue)
+        assertFalse(File("../wear/src/main/AndroidManifest.xml").readText().contains("RECORD_AUDIO"))
+    }
+
+    @Test
     fun theWatchExportsOnlyItsLauncherAndATileOnlyTheSystemCanBind() {
         val doc = parse(File(wear, "AndroidManifest.xml"))
         assertEquals(mapOf(".MainActivity" to "true", ".RideTile" to "true"), exportedComponents(doc))
