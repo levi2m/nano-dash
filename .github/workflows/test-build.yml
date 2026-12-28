@@ -47,13 +47,17 @@ jobs:
           out="$RUNNER_TEMP/dist"
           mkdir "$out"
           cp app/build/outputs/apk/debug/app-debug.apk "$out/nano-dash-$tag.apk"
-          (cd "$out" && sha256sum "nano-dash-$tag.apk" > "nano-dash-$tag.apk.sha256")
+          cp wear/build/outputs/apk/debug/wear-debug.apk "$out/nano-dash-wear-$tag.apk"
+          (cd "$out" && for f in *.apk; do sha256sum "$f" > "$f.sha256"; done)
           {
             echo "**Test build, not a release.** Debug-signed, installs next to the real app as \`.test\` (its own tracks, its own camera approval)."
             echo
             echo "Pull request #${{ github.event.pull_request.number }}, commit \`${{ github.event.pull_request.head.sha }}\`. Untested features are named in the pull request."
             echo
-            echo "SHA-256: \`$(cut -d' ' -f1 "$out/nano-dash-$tag.apk.sha256")\`"
+            echo "- Phone: \`nano-dash-$tag.apk\`, SHA-256 \`$(cut -d' ' -f1 "$out/nano-dash-$tag.apk.sha256")\`"
+            echo "- Watch: \`nano-dash-wear-$tag.apk\`, SHA-256 \`$(cut -d' ' -f1 "$out/nano-dash-wear-$tag.apk.sha256")\`"
+            echo
+            echo "To test the watch link, switch off Quick start from the watch in the real phone app first: both apps answer on the same Bluetooth service."
           } > "$out/notes.md"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -84,5 +88,5 @@ jobs:
           cd dist
           sha256sum -c ./*.sha256
           gh api "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA" > /dev/null
-          gh release create "$TAG" "nano-dash-$TAG.apk" "nano-dash-$TAG.apk.sha256" \
+          gh release create "$TAG" "nano-dash-$TAG.apk" "nano-dash-$TAG.apk.sha256" "nano-dash-wear-$TAG.apk" "nano-dash-wear-$TAG.apk.sha256" \
             --verify-tag --prerelease --latest=false --title "Test build $TAG" --notes-file notes.md
