@@ -104,11 +104,13 @@ fun NanoTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
         darkColorScheme(
             primary = c.accent, onPrimary = c.onAccent, background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
             surfaceVariant = c.raised, onSurfaceVariant = c.textSecondary, outline = c.textMuted, outlineVariant = c.hairline, error = c.bad,
+            surfaceContainerHighest = c.raised,   // the track of a switch that is off; unset, it is Material's violet-tinted grey
         )
     } else {
         lightColorScheme(
             primary = c.accentText, onPrimary = c.card, background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
             surfaceVariant = c.raised, onSurfaceVariant = c.textSecondary, outline = c.textMuted, outlineVariant = c.hairline, error = c.bad,
+            surfaceContainerHighest = c.raised,   // the track of a switch that is off; unset, it is Material's violet-tinted grey
         )
     }
     val type = Typography(
@@ -120,6 +122,7 @@ fun NanoTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
         small = androidx.compose.foundation.shape.RoundedCornerShape(Radius.small),
         medium = androidx.compose.foundation.shape.RoundedCornerShape(Radius.control),
         large = androidx.compose.foundation.shape.RoundedCornerShape(Radius.card),
+        extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(Radius.card),   // dialogs
     )
     CompositionLocalProvider(LocalNanoColors provides c) {
         MaterialTheme(colorScheme = scheme, typography = type, shapes = shapes, content = content)

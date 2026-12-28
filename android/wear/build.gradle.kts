@@ -32,6 +32,11 @@ android {
     }
 
     buildTypes {
+        // As in the phone app: a test build installs next to the real watch app, which has a different signature.
+        debug {
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

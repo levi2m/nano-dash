@@ -64,8 +64,8 @@ fun RouteLine(points: List<Pair<Double, Double>>, modifier: Modifier = Modifier)
             for (i in 1 until points.size) lineTo(at(i).x, at(i).y)
         }
         drawPath(path, c.textSecondary, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawCircle(c.card, 5.dp.toPx(), at(0))
+        drawCircle(c.raised, 5.dp.toPx(), at(0))
         drawCircle(c.textSecondary, 5.dp.toPx(), at(0), style = Stroke(width = 2.dp.toPx()))
-        drawCircle(c.accent, 5.dp.toPx(), at(points.lastIndex))
+        drawCircle(c.accentText, 5.dp.toPx(), at(points.lastIndex))   // the darker ember in the light theme: 5.35:1 on the raised surface
     }
 }

@@ -96,6 +96,10 @@ private const val SAVED_MS = 2_000L
 private const val REARM_MS = 3_000L
 private const val START_TIMEOUT_MS = 8_000L
 
+// The pill's size and gap keep its lower corners inside the round edge on 192 to 240 dp screens (118 dp from the centre of a 120 dp radius).
+private const val PILL_WIDTH = 0.66f
+private val PILL_GAP = 16.dp
+
 /** A font size that follows the system font scale up to 1.3x, then stops, so the big timer and hero words never outgrow a round screen. */
 @Composable
 private fun cappedSp(base: Float, maxScale: Float = 1.3f): TextUnit {
@@ -147,7 +151,7 @@ fun WatchApp(link: PhoneLink, haptics: Haptics) {
             state == null -> Message("No phone", "Open Nano Dash on the phone", "Try again") { link.retryNow() }
             refusal != null -> {
                 val (title, hint) = refusalText(refusal!!)
-                Message(title, hint, "Try again", isError = true) { refusal = null }
+                Message(title, hint, "OK", isError = true) { refusal = null }   // closes the message; Start is on the next screen
             }
             starting -> Spinner(null, "Starting track")
             state.ride == RideState.Saving -> Spinner("Saving track", "Saving track")
@@ -170,7 +174,7 @@ private fun refusalText(reason: String): Pair<String, String> = when (reason) {
     "no-permission" -> "No location access" to "Allow it in the Nano Dash app"
     "busy" -> "Still saving" to "Try again in a moment"
     "version" -> "Update both apps" to ""
-    else -> "Something went wrong" to "Try again"
+    else -> "Track didn't start" to "Check the phone"
 }
 
 @Composable
@@ -184,7 +188,7 @@ private fun Ready(camera: WatchCamera,onStart: () -> Unit) {
             }
         }
         Box(Modifier.align(Alignment.Center)) { Hero("Ready", LiveRegionMode.Polite) }
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)) {
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = PILL_GAP)) {
             PillButton("Start tracking", Tokens.accent, Tokens.onAccent, onClick = onStart)
         }
     }
@@ -222,7 +226,7 @@ private fun Recording(state: WatchState, onTick: () -> Unit, onStop: () -> Unit)
                 style = TextStyle(fontSize = cappedSp(46f), fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
             )
         }
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)) { HoldToStop(onTick, onStop) }
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = PILL_GAP)) { HoldToStop(onTick, onStop) }
     }
 }
 
@@ -250,7 +254,7 @@ internal fun Message(title: String, hint: String, button: String, isError: Boole
                 if (hint.isNotEmpty()) Text(hint, color = Tokens.textMuted, textAlign = TextAlign.Center, style = TextStyle(fontSize = 14.sp))
             }
         }
-        Box(Modifier.padding(bottom = 14.dp)) {
+        Box(Modifier.padding(bottom = PILL_GAP)) {
             if (primary) PillButton(button, Tokens.accent, Tokens.onAccent, onClick = onClick)
             else PillButton(button, Tokens.surface, Tokens.text, outlined = true, onClick = onClick)
         }
@@ -317,14 +321,14 @@ private fun Spinner(caption: String?, spoken: String) {
 internal fun PillButton(label: String, container: Color, content: Color, outlined: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(32.dp)
     Box(
-        Modifier.fillMaxWidth(0.78f).heightIn(min = 64.dp).clip(shape).background(container)
+        Modifier.fillMaxWidth(PILL_WIDTH).heightIn(min = 64.dp).clip(shape).background(container)
             // The secondary pill gets a 1 dp muted outline (5.73:1 on black) so it is visible against the ground.
             .then(if (outlined) Modifier.border(1.dp, Tokens.textMuted, shape) else Modifier)
             .semantics { role = Role.Button }.clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            label, color = content, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            label, color = content, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium),
         )
     }
@@ -353,7 +357,7 @@ private fun HoldToStop(onTick: () -> Unit, onStop: () -> Unit) {
     val shape = RoundedCornerShape(32.dp)
     val labelStyle = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium)
     Box(
-        Modifier.fillMaxWidth(0.78f).heightIn(min = 64.dp).clip(shape).background(Tokens.surface)
+        Modifier.fillMaxWidth(PILL_WIDTH).heightIn(min = 64.dp).clip(shape).background(Tokens.surface)
             .border(1.dp, Tokens.textMuted, shape)
             .semantics {
                 role = Role.Button
@@ -383,7 +387,7 @@ private fun HoldToStop(onTick: () -> Unit, onStop: () -> Unit) {
         // Both label copies are hidden from semantics: the Box above carries the spoken name.
         Text(
             "Hold to stop", color = Tokens.text, textAlign = TextAlign.Center, style = labelStyle,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).clearAndSetSemantics { },
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp).clearAndSetSemantics { },
         )
         Box(
             Modifier.matchParentSize()
@@ -398,7 +402,7 @@ private fun HoldToStop(onTick: () -> Unit, onStop: () -> Unit) {
         ) {
             Text(
                 "Hold to stop", color = Tokens.onAccent, textAlign = TextAlign.Center, style = labelStyle,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             )
         }
     }

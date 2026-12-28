@@ -24,7 +24,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" android:maxSdkVersion="30" />
 
-    <!-- Heart rate from Health Connect (Android 14 and later), read only, asked for when the rider taps "Add health data" on a ride. -->
+    <!-- Heart rate from Health Connect (Android 14 and later), read only, asked for when the rider taps "Add heart rate" on a ride. -->
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
 
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
