@@ -65,20 +65,26 @@ internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadin
             }
             val s = ((now - ui.startedUtcMillis) / 1000).coerceAtLeast(0)
             Text(
-                "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60),
+                WatchFormat.elapsed(s),
                 Modifier.semantics { contentDescription = "Recording for ${WatchFormat.spoken(s)}" },
                 style = NanoText.figure, color = c.text,
             )
         } else {
-            Text("Ready", Modifier.semantics { heading() }, style = NanoText.title, color = c.text)
-            Notice("Start a track to log GPS and motion. The camera starts with it when it is connected.")
+            // The title is the state, so it only says Ready when Start would work.
+            val (title, hint) = when {
+                ui.saving -> "Saving track" to "You can start another track once this one is saved."
+                gps == GpsReadiness.LocationOff -> "Location is off" to "Switch it on in the phone's settings to log a track."
+                else -> "Ready" to "Start a track to log GPS and motion. The camera starts with it when it is connected."
+            }
+            Text(title, Modifier.semantics { heading() }, style = NanoText.title, color = c.text)
+            Notice(hint)
         }
         Hairline()
         Column {
         val (gpsValue, gpsHealth) = when {
             !ui.recording -> when (gps) {
                 GpsReadiness.Ready -> "Location is on" to Health.Ok
-                GpsReadiness.LocationOff -> "Location is off, switch it on" to Health.Wait
+                GpsReadiness.LocationOff -> "Off" to Health.Wait
                 GpsReadiness.NeedsPermission -> "Asked for when you start" to Health.Off
             }
             ui.fixes == 0 -> (if (ui.satellitesVisible != null) "Searching, ${ui.satellitesVisible} in view" else "Searching for satellites") to Health.Wait
@@ -101,13 +107,14 @@ internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadin
             else -> "Not connected" to Health.Off
         }
         StatusRow(if (many) "Cameras" else "Camera", camValue, camHealth)
-        val (motionValue, motionHealth) = when {
-            !ui.recording -> "Starts with the track" to Health.Off
-            ui.imuSamples == 0L -> "Waiting for the first sample" to Health.Wait
-            else -> "Logging, ${"%,d".format(ui.imuSamples)} samples" to Health.Ok
+        // A row appears only when it has something to say: motion while a track records, the microphone once it is switched on.
+        if (ui.recording) {
+            val (motionValue, motionHealth) =
+                if (ui.imuSamples == 0L) "Waiting for the first sample" to Health.Wait
+                else "Logging, ${"%,d".format(ui.imuSamples)} samples" to Health.Ok
+            StatusRow("Motion sensors", motionValue, motionHealth)
         }
-        StatusRow("Motion sensors", motionValue, motionHealth)
-        StatusRow("Microphone", mic.text, when (mic) {
+        if (mic != MicStatus.Off) StatusRow("Microphone", mic.text, when (mic) {
             MicStatus.Off -> Health.Off
             MicStatus.NeedsPermission, MicStatus.WaitingForHeadset -> Health.Wait
             MicStatus.Ready, MicStatus.Recording -> Health.Ok

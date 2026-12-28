@@ -7,7 +7,7 @@ Idea: record the rider's Bluetooth helmet headset on the phone while the track r
 ## How it works
 
 - Off by default. Switching it on in Settings asks for the microphone permission (`RECORD_AUDIO`).
-- A "Microphone" row on the main screen: `Off in settings`, `Needs microphone permission`, `Waiting for the headset`, `Headset ready`, `Recording`, `Audio stopped`. The words carry the meaning, not only the light.
+- A "Microphone" row on the main screen, shown once the switch is on: `Needs permission`, `Waiting for the headset`, `Headset ready`, `Recording`, `Audio stopped`. The words carry the meaning, not only the light.
 - When a track starts, `LoggerService` starts `AudioRecorder` before it waits on the cameras. It routes the call audio to the Bluetooth headset (`setCommunicationDevice` on Android 12 and later; the older SCO calls before that) and records with `MediaRecorder`: AAC, mono, 16 kHz, 32 kbit/s, source chosen in Settings, "Voice" (see below), into `audio.m4a` in the track folder (about 15 MB an hour). Android has no MP3 encoder; MP3 would need a library.
 - **If the headset disconnects, the audio stops at that point.** There is no fallback to the phone's microphone. The track, GPS and cameras go on; the row says `Audio stopped` and a note says why.
 - If audio cannot start (no permission, no headset, Android refuses it), the track starts without it and says so. A Start from the watch with the phone in a pocket may be refused the microphone service type by Android 14 and later; then the track runs without audio (unchecked).

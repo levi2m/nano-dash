@@ -3,7 +3,6 @@ package dev.nanodash.logger.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.nanodash.core.ride.RideSummary
 import dev.nanodash.core.ride.SpeedUnit
+import dev.nanodash.core.ride.TrackLength
 import dev.nanodash.logger.ui.components.ButtonKind
 import dev.nanodash.logger.ui.components.Health
 import dev.nanodash.logger.ui.components.NanoButton
@@ -38,6 +39,7 @@ import dev.nanodash.logger.ui.theme.Space
 import dev.nanodash.logger.ui.theme.nanoColors
 import java.text.SimpleDateFormat
 import java.util.Date
+import kotlin.math.roundToLong
 
 @Composable
 internal fun EmptyRides() {
@@ -54,11 +56,8 @@ internal fun RideCard(ride: RideSummary, emphasise: Boolean, unit: SpeedUnit, on
     // The quiet Delete button is 48 dp tall with its label centred, so the card needs less bottom padding than the others.
     Panel(bottomPadding = Space.s) {
         Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(SimpleDateFormat("EEE d MMM, HH:mm", locale).format(Date(ride.startUtcMillis)), Modifier.semantics { heading() }, style = NanoText.heading, color = c.text)
-                Text("${ride.sizeKb} KB", style = NanoText.label, color = c.textMuted)
-            }
-            Text(ride.durationSeconds?.let(::clock) ?: "–", style = NanoText.bodyNumbers, color = c.textSecondary)
+            Text(SimpleDateFormat("EEE d MMM, HH:mm", locale).format(Date(ride.startUtcMillis)), Modifier.weight(1f).semantics { heading() }, style = NanoText.heading, color = c.text)
+            Text(ride.durationSeconds?.let(TrackLength::text) ?: "–", style = NanoText.bodyNumbers, color = c.textSecondary)
         }
         // The route is the product's signature; a ride without a track shows no empty box, only the reason.
         if (ride.route.size >= 2) {
@@ -68,21 +67,28 @@ internal fun RideCard(ride: RideSummary, emphasise: Boolean, unit: SpeedUnit, on
                     .clickable(onClickLabel = "Open the route in a maps app", role = Role.Button, onClick = onOpenRoute)
                     .semantics { contentDescription = "Route of the track, drawn from ${ride.fixes} GPS fixes" },
             )
-            Text("Tap the route to open it in a maps app", style = NanoText.label, color = c.textMuted)
+            // Said once, on the newest track; the route on every card opens the same way.
+            if (emphasise) Text("Tap the route to open it in a maps app", style = NanoText.label, color = c.textMuted)
         }
-        Column {
-            Fact("GPS fixes", ride.fixes.toString())
-            ride.distanceM?.takeIf { it > 0 }?.let { Fact("Distance", "%.1f %s".format(it / unit.metersPerDistanceUnit, unit.distanceLabel)) }
-            ride.topSpeedMps?.takeIf { it > 0 }?.let { Fact("Top speed", "%.0f %s".format(it * unit.speedPerMps, unit.speedLabel)) }
-            // GPS is logged once a second, so a long wait means a tunnel or the phone pausing the app; 10 s keeps ordinary hiccups out.
-            ride.longestGapSeconds?.takeIf { it >= 10 }?.let { Fact("Longest GPS gap", clock(it)) }
+        // The ride first; what the log holds is one quiet line under it.
+        val facts = buildList<Pair<String, String>> {
+            ride.distanceM?.takeIf { it > 0 }?.let { add("Distance" to "%.1f %s".format(it / unit.metersPerDistanceUnit, unit.distanceLabel)) }
+            ride.topSpeedMps?.takeIf { it > 0 }?.let { add("Top speed" to "%.0f %s".format(it * unit.speedPerMps, unit.speedLabel)) }
             ride.cameraClipSeconds.forEachIndexed { i, s ->
-                Fact(if (ride.cameraClipSeconds.size == 1) "Camera clip" else "Camera ${i + 1} clip", "%.1f s".format(s))
+                add((if (ride.cameraClipSeconds.size == 1) "Camera clip" else "Camera ${i + 1} clip") to TrackLength.text(s.roundToLong()))
             }
-            if (ride.heartRateReadings > 0) {
-                Fact("Heart rate readings", ride.heartRateReadings.toString())
-            }
+            // GPS is logged once a second, so a long wait means a tunnel or the phone pausing the app; 10 s keeps ordinary hiccups out.
+            ride.longestGapSeconds?.takeIf { it >= 10 }?.let { add("Longest GPS gap" to TrackLength.text(it)) }
         }
+        if (facts.isNotEmpty()) Column { facts.forEach { (label, value) -> Fact(label, value) } }
+        Text(
+            listOfNotNull(
+                count(ride.fixes, "GPS fix", "GPS fixes"),
+                ride.heartRateReadings.takeIf { it > 0 }?.let { count(it, "heart rate reading", "heart rate readings") },
+                "%,d KB".format(ride.sizeKb),
+            ).joinToString(", "),
+            style = NanoText.label, color = c.textMuted,
+        )
 
         // Amber is spent on the newest ride only, so a list of old no-fix rides does not shout.
         val tone = if (emphasise) Health.Wait else Health.Off
@@ -92,30 +98,34 @@ internal fun RideCard(ride: RideSummary, emphasise: Boolean, unit: SpeedUnit, on
             else -> Notice("Interrupted before the .fit was written. It can be rebuilt from the GPS log.", health = tone)
         }
 
+        // Ember marks one action, so only the newest track gets it, and none while a track records.
+        val main = if (emphasise) ButtonKind.Primary else ButtonKind.Secondary
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
             when {
                 ride.hasFit -> {
-                    NanoButton(if (ride.fits.size > 1) "Share .fit files" else "Share .fit", onShareFit, Modifier.weight(1f), ButtonKind.Primary, height = 48.dp)
+                    NanoButton(if (ride.fits.size > 1) "Share .fit files" else "Share .fit", onShareFit, Modifier.weight(1f), main, height = 48.dp)
                     NanoButton("All files", onShareAll, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
                 }
                 ride.fixes > 0 -> {
-                    NanoButton("Rebuild .fit", onRebuild, Modifier.weight(1f), ButtonKind.Primary, height = 48.dp)
+                    NanoButton("Rebuild .fit", onRebuild, Modifier.weight(1f), main, height = 48.dp)
                     NanoButton("All files", onShareAll, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
                 }
                 else -> NanoButton("Share raw files", onShareAll, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
             }
         }
         healthNote?.let { Notice(it) }
-        if (onAddHeartRate != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
-                NanoButton(if (ride.heartRateReadings > 0) "Update health data" else "Add health data", onAddHeartRate, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
-            }
-        }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+        val heartRateLabel = if (ride.heartRateReadings > 0) "Update heart rate" else "Add heart rate"
+        // At large font sizes the two do not fit side by side, so they stack.
+        val stacked = LocalDensity.current.fontScale > 1.3f
+        if (stacked && onAddHeartRate != null) NanoButton(heartRateLabel, onAddHeartRate, Modifier.fillMaxWidth(), ButtonKind.Secondary, height = 48.dp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            if (!stacked && onAddHeartRate != null) NanoButton(heartRateLabel, onAddHeartRate, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
             NanoButton("Delete track", onDelete, kind = ButtonKind.QuietDanger, height = 48.dp)
         }
     }
 }
+
+private fun count(n: Int, one: String, many: String): String = "%,d %s".format(n, if (n == 1) one else many)
 
 @Composable
 private fun Fact(label: String, value: String) {
@@ -123,11 +133,4 @@ private fun Fact(label: String, value: String) {
         Text(label, style = NanoText.body, color = nanoColors.textSecondary)
         Text(value, Modifier.weight(1f), style = NanoText.bodyNumbers, color = nanoColors.text, textAlign = TextAlign.End)
     }
-}
-
-/** "17 min 17 s" reads as a length, where "17:17" could be mistaken for a time of day. */
-private fun clock(totalSeconds: Long): String = when {
-    totalSeconds >= 3600 -> "%d h %02d min".format(totalSeconds / 3600, (totalSeconds / 60) % 60)
-    totalSeconds >= 60 -> "%d min %02d s".format(totalSeconds / 60, totalSeconds % 60)
-    else -> "$totalSeconds s"
 }

@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -29,12 +32,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.core.net.toUri
 import dev.nanodash.core.ride.SpeedUnit
 import dev.nanodash.logger.BuildConfigInfo
@@ -73,14 +79,14 @@ internal fun SettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
-        title = { Text("Settings", style = NanoText.heading, color = c.text, modifier = Modifier.semantics { heading() }) },
+        title = { Text("Settings", style = NanoText.title, color = c.text, modifier = Modifier.semantics { heading() }) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SectionLabel("Units")
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Speed", style = NanoText.body, color = c.text)
                     Row(
-                        Modifier.clip(RoundedCornerShape(Radius.control)).background(c.bg).selectableGroup()
+                        Modifier.clip(RoundedCornerShape(Radius.control)).background(c.raised).border(1.dp, c.hairline, RoundedCornerShape(Radius.control)).selectableGroup()
                             .semantics { contentDescription = "Speed unit" },
                     ) {
                         SpeedUnit.entries.forEach { option ->
@@ -88,13 +94,13 @@ internal fun SettingsDialog(
                             Box(
                                 Modifier.heightIn(min = 48.dp)
                                     .selectable(selected = selected, role = Role.RadioButton, onClick = { onUnit(option) })
-                                    .background(if (selected) c.fill else c.bg).padding(horizontal = Space.m),
+                                    .background(if (selected) c.fill else c.raised).padding(horizontal = Space.m),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                // Bold as well as filled, so the choice does not rest on colour alone.
+                                // Heavier as well as filled, so the choice does not rest on colour alone.
                                 Text(
                                     option.speedLabel,
-                                    style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),
+                                    style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
                                     color = if (selected) c.onFill else c.textSecondary,
                                 )
                             }
@@ -131,7 +137,7 @@ internal fun SettingsDialog(
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Voice", style = NanoText.body, color = c.text)
                         Row(
-                            Modifier.clip(RoundedCornerShape(Radius.control)).background(c.bg).selectableGroup()
+                            Modifier.clip(RoundedCornerShape(Radius.control)).background(c.raised).border(1.dp, c.hairline, RoundedCornerShape(Radius.control)).selectableGroup()
                                 .semantics { contentDescription = "Voice processing" },
                         ) {
                             VoiceMode.entries.forEach { option ->
@@ -139,12 +145,12 @@ internal fun SettingsDialog(
                                 Box(
                                     Modifier.heightIn(min = 48.dp)
                                         .selectable(selected = selected, role = Role.RadioButton, onClick = { onVoiceMode(option) })
-                                        .background(if (selected) c.fill else c.bg).padding(horizontal = Space.m),
+                                        .background(if (selected) c.fill else c.raised).padding(horizontal = Space.m),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
                                         option.label,
-                                        style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),
+                                        style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
                                         color = if (selected) c.onFill else c.textSecondary,
                                     )
                                 }
@@ -164,15 +170,28 @@ internal fun SettingsDialog(
     )
 }
 
-/** A tappable settings row: the name on the left, its current value on the right. */
+/** A tappable settings row: the name on the left, its current value on the right, and a chevron that says it opens something. */
 @Composable
 private fun SettingRow(title: String, value: String, actionLabel: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Text(title, style = NanoText.body, color = nanoColors.text)
-        Text(value, style = NanoText.label, color = nanoColors.textSecondary)
+        Text(value, Modifier.weight(1f), style = NanoText.label, color = nanoColors.textSecondary, textAlign = TextAlign.End)
+        Chevron()
+    }
+}
+
+/** Drawn like the route mark, so one small arrow needs no icon library. */
+@Composable
+private fun Chevron() {
+    val color = nanoColors.textMuted
+    Canvas(Modifier.size(width = 8.dp, height = 12.dp)) {
+        val w = 2.dp.toPx()
+        val tip = Offset(size.width - w / 2, size.height / 2)
+        drawLine(color, Offset(w / 2, w / 2), tip, strokeWidth = w, cap = StrokeCap.Round)
+        drawLine(color, tip, Offset(w / 2, size.height - w / 2), strokeWidth = w, cap = StrokeCap.Round)
     }
 }
 
@@ -183,7 +202,7 @@ internal fun WatchGuideDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
-        title = { Text("Put the watch app on your watch", style = NanoText.heading, color = c.text) },
+        title = { Text("Put the watch app on your watch", style = NanoText.title, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 Text("Wear OS only installs apps from a computer or the Play Store, so this phone cannot send it. Once, with a computer:", style = NanoText.body, color = c.textSecondary)
@@ -206,7 +225,7 @@ internal fun ChooseWatchDialog(onPick: (name: String, address: String) -> Unit, 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
-        title = { Text("Which is your watch?", style = NanoText.heading, color = c.text) },
+        title = { Text("Which is your watch?", style = NanoText.title, color = c.text) },
         text = {
             if (devices.isEmpty()) {
                 Text("No paired devices were found. Pair your watch with this phone first.", style = NanoText.body, color = c.textSecondary)
@@ -240,7 +259,7 @@ internal fun DeleteTrackDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
-        title = { Text("Delete this track?", style = NanoText.heading, color = c.text) },
+        title = { Text("Delete this track?", style = NanoText.title, color = c.text) },
         text = { Text("Its GPS, motion and camera timing files are removed from this phone. Copies you already shared are not affected.", style = NanoText.body, color = c.textSecondary) },
         confirmButton = { TextButton(onClick = onConfirm) { Text("Delete", style = NanoText.button, color = c.bad) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Keep", style = NanoText.button, color = c.text) } },

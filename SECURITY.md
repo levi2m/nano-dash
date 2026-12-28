@@ -12,7 +12,7 @@ Please report security problems privately through GitHub's "Report a vulnerabili
 - Gradle dependency verification is on: every library and plugin Gradle downloads must match a SHA-256 in `android/gradle/verification-metadata.xml`, so a changed artifact fails the build. The hashes were recorded from what the repositories served (trust on first use), and signatures are not checked. Dependencies are pinned by version in `android/gradle/libs.versions.toml`, the Gradle wrapper is validated in CI, and Dependabot proposes updates.
 - Debug builds are signed with a debug key and are for testing only.
 - Tracks are kept in the app's external files folder, not in private internal storage, so they can be reached over USB when troubleshooting. On Android 10 and older, another app with storage permission can read them and also write to them (change or add track files); on Android 11 and later it cannot. Accepted for now, and it may move to private storage later.
-- Heart rate read from Health Connect (optional, only after you tap Add health data) is saved in the track's folder as `health.csv`, so it has the same storage limit as the other track files, and it is included when you share all files or export all tracks.
+- Heart rate read from Health Connect (optional, only after you tap Add heart rate) is saved in the track's folder as `health.csv`, so it has the same storage limit as the other track files, and it is included when you share all files or export all tracks.
 
 ## Known limits of the camera link
 

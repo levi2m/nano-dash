@@ -71,7 +71,6 @@ import dev.nanodash.logger.ui.components.Health
 import dev.nanodash.logger.ui.components.NanoButton
 import dev.nanodash.logger.ui.components.Notice
 import dev.nanodash.logger.ui.components.RouteMark
-import dev.nanodash.logger.ui.components.SectionLabel
 import dev.nanodash.logger.ui.theme.NanoText
 import dev.nanodash.logger.ui.theme.Space
 import dev.nanodash.logger.ui.theme.nanoColors
@@ -272,7 +271,7 @@ fun LoggerScreen() {
                 )
             }
         }
-        item { SectionLabel("Tracks", Modifier.padding(top = Space.s)) }
+        item { Text("Tracks", Modifier.padding(top = Space.s).semantics { heading() }, style = NanoText.title, color = c.text) }
         // The ride being recorded is the newest folder; it has no result yet, so it joins the list when it stops.
         val list = rides?.let { if (ui.recording) it.drop(1) else it }
         when {
@@ -286,7 +285,7 @@ fun LoggerScreen() {
                 items(cards, key = { it.dir.name }) { ride ->
                     RideCard(
                         ride,
-                        emphasise = ride === list.first(),
+                        emphasise = ride === list.first() && !ui.recording,
                         unit = unit,
                         onOpenRoute = {
                             scope.launch {

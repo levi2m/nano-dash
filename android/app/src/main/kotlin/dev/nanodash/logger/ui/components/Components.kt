@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -161,20 +162,22 @@ fun NanoButton(
 ) {
     val c = nanoColors
     val shape = RoundedCornerShape(Radius.control)
+    // Narrower than Material's 24 dp, so "Share .fit files" stays on one line beside "All files".
+    val padding = PaddingValues(horizontal = Space.m, vertical = Space.s)
     val sized = modifier.heightIn(min = maxOf(height, 48.dp))
     when (kind) {
         ButtonKind.Primary -> Button(
-            onClick, sized, enabled, shape = shape,
+            onClick, sized, enabled, shape = shape, contentPadding = padding,
             colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent, disabledContainerColor = c.raised, disabledContentColor = c.textSecondary),
         ) { Text(text, style = NanoText.button) }
 
         ButtonKind.Danger -> Button(
-            onClick, sized, enabled, shape = shape,
+            onClick, sized, enabled, shape = shape, contentPadding = padding,
             colors = ButtonDefaults.buttonColors(containerColor = c.danger, contentColor = c.onDanger, disabledContainerColor = c.raised, disabledContentColor = c.textSecondary),
         ) { Text(text, style = NanoText.button) }
 
         ButtonKind.Secondary -> OutlinedButton(
-            onClick, sized, enabled, shape = shape,
+            onClick, sized, enabled, shape = shape, contentPadding = padding,
             border = BorderStroke(1.dp, if (enabled) c.textMuted else c.hairline),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = c.text, disabledContentColor = c.textMuted),
         ) { Text(text, style = NanoText.button) }

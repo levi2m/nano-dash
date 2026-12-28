@@ -55,6 +55,7 @@ import dev.nanodash.core.ride.LogKey
 import dev.nanodash.core.ride.RideFolder
 import dev.nanodash.core.ride.RideLog
 import dev.nanodash.core.ride.RideRecovery
+import dev.nanodash.core.ride.TrackLength
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
@@ -535,7 +536,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
                 built.forEach { RideFolder.writeAtomically(File(s.dir, it.fileName), it.bytes) }
                 samples = built.first().samples
                 written = true
-                message = Note(if (built.size == 1) "Saved ${samples} s of track to ride.fit" else "Saved ${samples} s of track, one .fit for each camera's clock", problem = false)
+                message = Note(if (built.size == 1) "Saved ${TrackLength.text(samples.toLong())} of track to ride.fit" else "Saved ${TrackLength.text(samples.toLong())} of track, one .fit for each camera's clock", problem = false)
             }
         } catch (e: Exception) {
             message = Note("Could not write the track: ${e.message}")
@@ -678,7 +679,7 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
             .apply { if (Build.VERSION.SDK_INT >= 31) setAuthenticationRequired(true) }
             .build()
         return NotificationCompat.Builder(this, READY_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setSmallIcon(R.drawable.ic_stat_route)
             .setContentTitle("Nano Dash is ready")
             .setContentText("Start a track here or from your watch")
             .setOngoing(true)
@@ -694,8 +695,8 @@ class LoggerService : Service(), SensorEventListener, LocationListener {
             this, 1, Intent(this, LoggerService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("Nano Dash Logger")
+            .setSmallIcon(R.drawable.ic_stat_route)
+            .setContentTitle("Nano Dash")
             .setContentText(text)
             .setOngoing(true)
             .setLocalOnly(false)   // a Wear OS watch mirrors this notification with its Stop button

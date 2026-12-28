@@ -3,7 +3,7 @@ package dev.nanodash.core.audio
 /** What the dashboard says about the helmet headset's microphone. */
 enum class MicStatus(val text: String) {
     Off("Off in settings"),
-    NeedsPermission("Needs microphone permission"),
+    NeedsPermission("Needs permission"),
     WaitingForHeadset("Waiting for the headset"),
     Ready("Headset ready"),
     Recording("Recording"),
