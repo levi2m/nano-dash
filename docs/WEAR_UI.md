@@ -8,7 +8,7 @@ A user who has already decided to track. They glance at the wrist for half a sec
 
 - **One job per screen, one thing that leads.** The middle of the screen holds a single hero: the word "Ready", then the running time, then a spinner. Nothing else competes with it.
 - **Three words of text at most** around the hero. Status is carried by a dot plus a word, never by colour alone.
-- **Big targets.** The main button is an edge button across the bottom, at least 60 dp tall (Wear's own minimum is 48 dp; gloves need more).
+- **Big targets.** The main button is a wide pill at the bottom, at least 64 dp tall (Wear's own minimum is 48 dp; gloves need more).
 - **Stopping is deliberate, starting is easy.** Start is one tap. Stop is press and hold, so a bump of the wrist cannot end a track.
 - **Every confirmation is felt, not only seen.** A glove hides the screen but not a buzz.
 
@@ -31,7 +31,7 @@ Reused from the phone app so the two feel like one product, with one deliberate 
 
 - **Type:** the Wear Material 3 scale. The hero is the largest size on the screen, with tabular figures so the timer does not jitter. Status words use the label size. Sentence case everywhere.
 - **Spacing:** a 4 dp grid. The hero sits in the vertical middle; the status line above it; the button at the bottom edge.
-- **Shape:** the edge button follows the screen's curve. No cards, no outlines, no shadows, no gradients.
+- **Shape:** one pill, 66 percent of the width and 16 dp from the bottom, so its corners stay inside the round edge. Secondary pills have a 1 dp outline. No cards, no shadows, no gradients.
 - **Motion:** only the Stop button filling while held, and the spinner.
 
 ## 3. States
@@ -46,7 +46,7 @@ Reused from the phone app so the two feel like one product, with one deliberate 
 | 6 | Stopping (finger down) | the running time | GPS and camera dots | the button fills red from the left while held |
 | 7 | Saving | spinner | "Saving track" | none |
 | 8 | Saved (shown for 2 seconds) | "Saved" | none | none |
-| 9 | Error | the reason, short | what to do | Try again |
+| 9 | Error | the reason, short | what to do | OK |
 
 Starting with no camera is allowed (state 3), exactly as on the phone: the track is still logged, there is just no video.
 
@@ -60,7 +60,7 @@ Starting with no camera is allowed (state 3), exactly as on the phone: the track
     |               |             |               |             |                |
     |     Ready     |             |    12:45      |             |               |
     |               |             |   (ember)     |             |   fills red   |
-     \ [ Start ride ]/             \ [Hold to stop]/             \ [#### stop  ]/
+     \[Start tracking]/           \ [Hold to stop]/             \ [#### stop  ]/
       '-----------'                 '-----------'                 '-----------'
 ```
 
@@ -83,14 +83,14 @@ Plain words, sentence case, no em dashes, short enough for a 1.47 inch screen. E
 | Hero, ready | Ready |
 | Status, camera | Camera ready / No camera / Camera recording / Camera problem |
 | Status, GPS | GPS fix / GPS searching |
-| Buttons | Start tracking / Hold to stop / Try again |
+| Buttons | Start tracking / Hold to stop / Try again (no phone) / OK (errors) |
 | Saving | Saving track |
 | Saved | Saved |
 | Error: location off | Location is off. Switch it on in the phone's settings |
 | Error: no permission | No location access. Allow it in the Nano Dash app |
 | Error: still saving | Still saving. Try again in a moment |
 | Error: versions differ | Update both apps |
-| Error: anything else | Something went wrong. Try again |
+| Error: anything else | Track didn't start. Check the phone |
 
 ## 6. Accessibility
 
@@ -113,6 +113,6 @@ Speed, a map, heart rate, a complication, and a tile that shows the track state 
 - **Hold to stop fills the button from the left,** in the stop colour, instead of drawing a ring around it. It is easier to see through a glove and simpler to draw. Letting go early still cancels with no message.
 - **Wear OS 4 (API 31) is the minimum.** The vibration and Bluetooth permission APIs the app uses start there, and supporting Wear OS 3 as well was not worth the extra code.
 - **No ambient screen of its own.** Wear OS leaves the app as it is and the watch's own timeout takes over.
-- **Spinner and pill buttons are drawn by the app** (the pill is 64 dp tall and 78 percent of the width), instead of using the library's edge button, so their size and feel are exactly as specified.
+- **Spinner and pill buttons are drawn by the app** (the pill is 64 dp tall and 66 percent of the width), instead of using the library's edge button, so their size and feel are exactly as specified.
 - **Tested** by the maintainer on a Galaxy Watch6 Classic with a Galaxy S25 Ultra: start, the running screen, hold to stop, and the saved track all work (build 40, and again on build 46).
 - **Accessibility pass:** the hold-to-stop label is spoken as "Hold to stop" and never stops the track on a single TalkBack activation; the label is two-colour so it stays readable while the red fills; state changes are announced (live regions, pane titles, headings); the spinner is still when animations are off; pills grow with the font; the secondary pill has an outline; the Allow pill is a proper button. Details in section 6.
