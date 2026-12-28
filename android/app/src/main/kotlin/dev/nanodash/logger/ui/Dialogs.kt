@@ -109,7 +109,7 @@ internal fun SettingsDialog(
                 }
                 SectionLabel("Watch remote", Modifier.padding(top = Space.m))
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(quickStart, role = Role.Switch) { onToggleQuickStart() },
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(quickStart, role = Role.Switch) { onToggleQuickStart() }.padding(vertical = Space.s),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -124,7 +124,7 @@ internal fun SettingsDialog(
                 }
                 SectionLabel("Helmet microphone", Modifier.padding(top = Space.m))
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(headsetMic, role = Role.Switch) { onToggleHeadsetMic() },
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(headsetMic, role = Role.Switch) { onToggleHeadsetMic() }.padding(vertical = Space.s),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
                 ) {
                     Column(Modifier.weight(1f)) {
