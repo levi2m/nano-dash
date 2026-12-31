@@ -11,7 +11,7 @@ val keystoreProps = rootProject.file("keystore.properties").takeIf { it.exists()
 
 android {
     namespace = "dev.nanodash.logger"
-    compileSdk = 37          // current AndroidX libraries require 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }   // Compose 1.13 requires 37.1
 
     defaultConfig {
         applicationId = "io.github.levi2m.nanodash"   // fixed once published; the Kotlin namespace above is separate and can stay

@@ -24,7 +24,7 @@ From `android/`, before every change you hand over:
 ./gradlew :core:test :app:lintDebug :wear:lintDebug
 ```
 
-CI also builds both apps and runs `scripts/check-no-internet.sh`. Needs JDK 21 and Android SDK platform 37. If you cannot run the checks, say so; do not claim they pass.
+CI also builds both apps and runs `scripts/check-no-internet.sh`. Needs JDK 21 and Android SDK platform 37.1. If you cannot run the checks, say so; do not claim they pass.
 
 ## Hard rules
 

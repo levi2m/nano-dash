@@ -42,7 +42,7 @@ Tracks live in the app's own folder on the phone (reachable over USB) and are de
 
 ## Build
 
-Needs JDK 21 and the Android SDK (platform 37). From `android/`:
+Needs JDK 21 and the Android SDK (platform 37.1). From `android/`:
 
 ```
 ./gradlew :core:test :app:assembleDebug :wear:assembleDebug
