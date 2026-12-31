@@ -10,7 +10,7 @@ val keystoreProps = rootProject.file("keystore.properties").takeIf { it.exists()
 
 android {
     namespace = "dev.nanodash.wear"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }   // Compose 1.13 requires 37.1
 
     defaultConfig {
         applicationId = "io.github.levi2m.nanodash"   // the same id as the phone app: they are installed on different devices
