@@ -1,0 +1,35 @@
+name: tmp-render
+# Temporary: draws the phone and watch screens so they can be checked by eye. Removed before review.
+on:
+  push:
+    branches: [claude/project-thread-ugiujy]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - name: Render before and after
+        run: |
+          for side in after; do
+            dir=$GITHUB_WORKSPACE; [ $side = before ] && dir=$RUNNER_TEMP/before && cp -r tmp-render "$dir/"
+            export SHOTS=$RUNNER_TEMP/shots/$side; mkdir -p "$SHOTS"
+            (cd "$dir" && bash tmp-render/setup.sh && cd android && ./gradlew :app:testDebugUnitTest :wear:testDebugUnitTest --continue --dependency-verification off --console=plain) || echo "RENDERFAIL $side"
+          done
+      - name: Show the pictures
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots" && ls -laR && tar cf - */*.png | gzip -9 | base64 -w 1000 | sed 's/^/SHOTS:/'
