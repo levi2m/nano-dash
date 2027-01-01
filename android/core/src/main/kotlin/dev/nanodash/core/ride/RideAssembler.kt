@@ -1,7 +1,6 @@
 package dev.nanodash.core.ride
 
 import dev.nanodash.core.fit.RideSample
-import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan
 import kotlin.math.atan2

@@ -12,12 +12,6 @@ import java.io.BufferedInputStream
 import java.io.IOException
 import java.util.UUID
 
-/** What the phone answers to the watch. */
-fun interface WatchHandler {
-    /** The one line to send back for [command]. */
-    fun onCommand(command: WatchCommand): String
-}
-
 /**
  * Listens for the watch on a secure Bluetooth serial channel (Android encrypts and authenticates it with the watch's
  * existing pairing) and answers its commands one line at a time. One watch is served at a time.
@@ -26,7 +20,8 @@ fun interface WatchHandler {
 class WatchLink(
     private val context: Context,
     private val allowedAddress: () -> String?,
-    private val handler: WatchHandler,
+    /** Returns the one line to send back for a command. */
+    private val onCommand: (WatchCommand) -> String,
     /** Called each time the chosen watch completes the handshake, so the app can show that the watch app has been seen. */
     private val onWatchSeen: () -> Unit,
 ) {
@@ -113,7 +108,7 @@ class WatchLink(
             val line = input.readLine() ?: return
             if (address != allowedAddress()) return                                // the rider chose another watch meanwhile: cut this one
             val command = WatchProtocol.parseCommand(line) ?: continue
-            send(handler.onCommand(command))
+            send(onCommand(command))
         }
     }
 

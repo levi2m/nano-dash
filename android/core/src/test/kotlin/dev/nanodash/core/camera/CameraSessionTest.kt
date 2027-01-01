@@ -1,6 +1,5 @@
 package dev.nanodash.core.camera
 
-import dev.nanodash.core.duml.DumlFrame
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

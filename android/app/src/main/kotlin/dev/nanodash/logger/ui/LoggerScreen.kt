@@ -321,22 +321,16 @@ fun LoggerScreen() {
                             {
                                 scope.launch {
                                     val zip = java.io.File(RideFiles.exports(context), "nano-dash-tracks.zip")
-                                    val ok = try {
-                                        withContext(Dispatchers.IO) {
-                                            try {
-                                                RideFolder.zipAll(RideFiles.root(context), zip)
-                                            } catch (e: IOException) {
-                                                zip.delete()                  // never leave a half-written zip to be shared
-                                                throw e
-                                            }
+                                    val ok = withContext(Dispatchers.IO) {
+                                        try {
+                                            RideFolder.zipAll(RideFiles.root(context), zip)
+                                            true
+                                        } catch (e: IOException) {
+                                            zip.delete()                  // never leave a half-written zip to be shared
+                                            false
                                         }
-                                        true
-                                    } catch (e: IOException) {
-                                        fileFailed()
-                                        false
                                     }
-                                    if (ok) share(context, listOf(zip))
-                                    reload()
+                                    if (ok) share(context, listOf(zip)) else fileFailed()
                                 }
                             },
                             Modifier.fillMaxWidth(),

@@ -166,14 +166,12 @@ fun NanoButton(
     val padding = PaddingValues(horizontal = Space.m, vertical = Space.s)
     val sized = modifier.heightIn(min = maxOf(height, 48.dp))
     when (kind) {
-        ButtonKind.Primary -> Button(
+        ButtonKind.Primary, ButtonKind.Danger -> Button(
             onClick, sized, enabled, shape = shape, contentPadding = padding,
-            colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent, disabledContainerColor = c.raised, disabledContentColor = c.textSecondary),
-        ) { Text(text, style = NanoText.button) }
-
-        ButtonKind.Danger -> Button(
-            onClick, sized, enabled, shape = shape, contentPadding = padding,
-            colors = ButtonDefaults.buttonColors(containerColor = c.danger, contentColor = c.onDanger, disabledContainerColor = c.raised, disabledContentColor = c.textSecondary),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (kind == ButtonKind.Danger) c.danger else c.accent, contentColor = if (kind == ButtonKind.Danger) c.onDanger else c.onAccent,
+                disabledContainerColor = c.raised, disabledContentColor = c.textSecondary,
+            ),
         ) { Text(text, style = NanoText.button) }
 
         ButtonKind.Secondary -> OutlinedButton(

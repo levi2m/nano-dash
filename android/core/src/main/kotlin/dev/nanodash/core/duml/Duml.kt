@@ -19,12 +19,7 @@ class DumlFrame(
     val cmdSet: Int,
     val cmdId: Int,
     val payload: ByteArray,
-) {
-    override fun toString(): String =
-        "DUML %02X->%02X type=%02X %02X/%02X seq=%d payload=%s".format(
-            sender, receiver, cmdType, cmdSet, cmdId, seq, payload.joinToString(" ") { "%02x".format(it) },
-        )
-}
+)
 
 internal object Crc {
     private fun table(reflectedPoly: Int, width: Int): IntArray = IntArray(256) { i ->

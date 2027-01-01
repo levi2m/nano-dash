@@ -100,19 +100,13 @@ object NanoText {
 @Composable
 fun NanoTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val c = if (dark) DarkColors else LightColors
-    val scheme = if (dark) {
-        darkColorScheme(
-            primary = c.accent, onPrimary = c.onAccent, background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
-            surfaceVariant = c.raised, onSurfaceVariant = c.textSecondary, outline = c.textMuted, outlineVariant = c.hairline, error = c.bad,
-            surfaceContainerHighest = c.raised,   // the track of a switch that is off; unset, it is Material's violet-tinted grey
-        )
-    } else {
-        lightColorScheme(
-            primary = c.accentText, onPrimary = c.card, background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
-            surfaceVariant = c.raised, onSurfaceVariant = c.textSecondary, outline = c.textMuted, outlineVariant = c.hairline, error = c.bad,
-            surfaceContainerHighest = c.raised,   // the track of a switch that is off; unset, it is Material's violet-tinted grey
-        )
-    }
+    val primary = if (dark) c.accent else c.accentText
+    val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = primary, onPrimary = if (dark) c.onAccent else c.card, surfaceTint = primary,
+        background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
+        surfaceVariant = c.raised, onSurfaceVariant = c.textSecondary, outline = c.textMuted, outlineVariant = c.hairline, error = c.bad,
+        surfaceContainerHighest = c.raised,   // the track of a switch that is off; unset, it is Material's violet-tinted grey
+    )
     val type = Typography(
         headlineSmall = NanoText.title, titleLarge = NanoText.title, titleMedium = NanoText.heading, titleSmall = NanoText.heading,
         bodyLarge = NanoText.body, bodyMedium = NanoText.body, bodySmall = NanoText.label, labelLarge = NanoText.button,

@@ -83,80 +83,20 @@ internal fun SettingsDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SectionLabel("Units")
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Speed", style = NanoText.body, color = c.text)
-                    Row(
-                        Modifier.clip(RoundedCornerShape(Radius.control)).background(c.raised).border(1.dp, c.hairline, RoundedCornerShape(Radius.control)).selectableGroup()
-                            .semantics { contentDescription = "Speed unit" },
-                    ) {
-                        SpeedUnit.entries.forEach { option ->
-                            val selected = option == unit
-                            Box(
-                                Modifier.heightIn(min = 48.dp)
-                                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onUnit(option) })
-                                    .background(if (selected) c.fill else c.raised).padding(horizontal = Space.m),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                // Heavier as well as filled, so the choice does not rest on colour alone.
-                                Text(
-                                    option.speedLabel,
-                                    style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
-                                    color = if (selected) c.onFill else c.textSecondary,
-                                )
-                            }
-                        }
-                    }
-                }
+                ChoiceRow("Speed", "Speed unit", SpeedUnit.entries, unit, { it.speedLabel }, onUnit)
                 SectionLabel("Watch remote", Modifier.padding(top = Space.m))
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(quickStart, role = Role.Switch) { onToggleQuickStart() }.padding(vertical = Space.s),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Quick start from the watch", style = NanoText.body, color = c.text)
-                        Text("Adds one quiet notification", style = NanoText.label, color = c.textMuted)
-                    }
-                    Switch(quickStart, null, colors = SwitchDefaults.colors(checkedTrackColor = c.fill, checkedThumbColor = c.onFill))
-                }
+                SwitchRow("Quick start from the watch", "Adds one quiet notification", quickStart, onToggleQuickStart)
                 if (quickStart) {
                     SettingRow("Watch", watchName ?: "None chosen", "Choose the watch", onChooseWatch)
                     SettingRow("Watch app", if (watchSeen) "Connected before" else "Not seen yet", "Show how to install the watch app", onWatchGuide)
                 }
                 SectionLabel("Helmet microphone", Modifier.padding(top = Space.m))
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(headsetMic, role = Role.Switch) { onToggleHeadsetMic() }.padding(vertical = Space.s),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Record the headset microphone", style = NanoText.body, color = c.text)
-                        Text("Saves audio.m4a with each track. Music may sound like a phone call while it records", style = NanoText.label, color = c.textMuted)
-                    }
-                    Switch(headsetMic, null, colors = SwitchDefaults.colors(checkedTrackColor = c.fill, checkedThumbColor = c.onFill))
-                }
+                SwitchRow(
+                    "Record the headset microphone", "Saves audio.m4a with each track. Music may sound like a phone call while it records",
+                    headsetMic, onToggleHeadsetMic,
+                )
                 if (headsetMic) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Voice", style = NanoText.body, color = c.text)
-                        Row(
-                            Modifier.clip(RoundedCornerShape(Radius.control)).background(c.raised).border(1.dp, c.hairline, RoundedCornerShape(Radius.control)).selectableGroup()
-                                .semantics { contentDescription = "Voice processing" },
-                        ) {
-                            VoiceMode.entries.forEach { option ->
-                                val selected = option == voiceMode
-                                Box(
-                                    Modifier.heightIn(min = 48.dp)
-                                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onVoiceMode(option) })
-                                        .background(if (selected) c.fill else c.raised).padding(horizontal = Space.m),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        option.label,
-                                        style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
-                                        color = if (selected) c.onFill else c.textSecondary,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    ChoiceRow("Voice", "Voice processing", VoiceMode.entries, voiceMode, { it.label }, onVoiceMode)
                     Text(voiceMode.hint, style = NanoText.label, color = c.textMuted)
                 }
                 // An F-Droid install is updated by F-Droid, so the GitHub link is hidden there.
@@ -168,6 +108,50 @@ internal fun SettingsDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Done", style = NanoText.button, color = c.text) } },
     )
+}
+
+/** A setting with a few choices side by side. [description] names the group for screen readers. */
+@Composable
+private fun <T> ChoiceRow(title: String, description: String, options: List<T>, current: T, label: (T) -> String, onPick: (T) -> Unit) {
+    val c = nanoColors
+    val shape = RoundedCornerShape(Radius.control)
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(title, style = NanoText.body, color = c.text)
+        Row(Modifier.clip(shape).background(c.raised).border(1.dp, c.hairline, shape).selectableGroup().semantics { contentDescription = description }) {
+            options.forEach { option ->
+                val selected = option == current
+                Box(
+                    Modifier.heightIn(min = 48.dp)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onPick(option) })
+                        .background(if (selected) c.fill else c.raised).padding(horizontal = Space.m),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // Heavier as well as filled, so the choice does not rest on colour alone.
+                    Text(
+                        label(option),
+                        style = NanoText.label.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
+                        color = if (selected) c.onFill else c.textSecondary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A setting that is on or off; the whole row is the switch. */
+@Composable
+private fun SwitchRow(title: String, hint: String, on: Boolean, onToggle: () -> Unit) {
+    val c = nanoColors
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(on, role = Role.Switch) { onToggle() }.padding(vertical = Space.s),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = NanoText.body, color = c.text)
+            Text(hint, style = NanoText.label, color = c.textMuted)
+        }
+        Switch(on, null, colors = SwitchDefaults.colors(checkedTrackColor = c.fill, checkedThumbColor = c.onFill))
+    }
 }
 
 /** A tappable settings row: the name on the left, its current value on the right, and a chevron that says it opens something. */

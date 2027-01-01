@@ -66,13 +66,13 @@ class CameraNotesTest {
 
     @Test
     fun startNoteNamesWhatWentWrongAndWhoWasLeftOut() {
-        assertEquals("Camera refused to record (code D6). Is USB connected?", CameraNotes.startNote(1, mapOf("A" to StartResult.Rejected(0xD6, t))))
+        assertEquals("Camera refused to record (code D6). Is USB connected?", CameraNotes.startNote(1, mapOf("A" to StartResult.Rejected(0xD6))))
         assertEquals("1 of 3 cameras recording. Osmo Nano B is not ready. 1 camera was not ready and has no video.",
             CameraNotes.startNote(3, mapOf("A" to ok, "B" to StartResult.NotReady)))
         assertEquals("Camera did not answer the start command.", CameraNotes.startNote(1, mapOf("A" to StartResult.NoReply)))
         // a question in the middle keeps its own punctuation and the next problem still starts a new sentence
         assertEquals("1 of 3 cameras recording. Osmo Nano B refused to record (code D6). Is USB connected? Osmo Nano C is not ready.",
-            CameraNotes.startNote(3, mapOf("A" to ok, "B" to StartResult.Rejected(0xD6, t), "C" to StartResult.NotReady)))
+            CameraNotes.startNote(3, mapOf("A" to ok, "B" to StartResult.Rejected(0xD6), "C" to StartResult.NotReady)))
     }
 
     @Test

@@ -71,7 +71,7 @@ object LogEvent {
     const val CAMERA_STOP_UNTIMED = "camera_stop_untimed"
     const val AUDIO_START = "audio_start"
     const val AUDIO_NOT_STARTED = "audio_not_started"
-    /** [LogKey.REASON] is [AudioStop.STOPPED], [AudioStop.HEADSET_LOST] or [AudioStop.ERROR]. */
+    /** [LogKey.REASON] is [AudioStop.STOPPED] or [AudioStop.HEADSET_LOST]. */
     const val AUDIO_STOP = "audio_stop"
 }
 
@@ -79,7 +79,6 @@ object LogEvent {
 object AudioStop {
     const val STOPPED = "stopped"
     const val HEADSET_LOST = "headset_lost"
-    const val ERROR = "error"
 }
 
 /** `gnss.csv`: one line per GPS fix, written by the service and read back to rebuild the .fit. */
