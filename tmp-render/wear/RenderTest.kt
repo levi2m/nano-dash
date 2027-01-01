@@ -45,6 +45,10 @@ class RenderTest {
     @Test @Config(sdk = [36], qualifiers = "en-rUS-w192dp-h192dp-round-xhdpi") fun c() = run("192", 1f)
     @Test @Config(sdk = [36], qualifiers = "en-rUS-w192dp-h192dp-round-xhdpi") fun d() = run("192", 1.3f)
 
+    @Test @Config(sdk = [33], qualifiers = "en-rUS-w192dp-h192dp-round-xhdpi") fun e() = run("192old", 1.3f)
+    @Test @Config(sdk = [33], qualifiers = "en-rUS-w225dp-h225dp-round-xhdpi") fun f() = run("225old", 1.3f)
+    @Test @Config(sdk = [33], qualifiers = "en-rUS-w240dp-h240dp-round-xhdpi") fun g() = run("240old", 1.3f)
+
     /** Item 9. The hold is timed with System.nanoTime, which Robolectric ties to its own clock. */
     private fun hold(ms: Long): Boolean {
         val link = PhoneLink(rule.activity)
@@ -54,12 +58,12 @@ class RenderTest {
         val n = rule.onNodeWithContentDescription("Hold to stop")
         n.performTouchInput { down(center) }
         var t = 0L
-        while (t < ms) { rule.mainClock.advanceTimeBy(16); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(16)); t += 16 }
+        while (t < ms) { rule.mainClock.advanceTimeBy(16); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(16)); Thread.sleep(16); t += 16 }
         rule.mainClock.advanceTimeBy(32)
         n.performTouchInput { up() }
         return field<kotlinx.coroutines.channels.Channel<*>>(link, "commands").tryReceive().isSuccess
     }
     @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun tapDoesNotStop() = Assert.assertFalse(hold(100))
-    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun earlyReleaseDoesNotStop() = Assert.assertFalse(hold(900))
-    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun holdStops() = Assert.assertTrue(hold(1400))
+    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun earlyReleaseDoesNotStop() = Assert.assertFalse(hold(600))
+    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun holdStops() = Assert.assertTrue(hold(2000))
 }

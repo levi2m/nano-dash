@@ -8,6 +8,10 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [app, wear]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -25,7 +29,7 @@ jobs:
         run: |
           bash tmp-render/setup.sh
           export SHOTS=$RUNNER_TEMP/shots; mkdir -p "$SHOTS"
-          cd android && ./gradlew :app:testDebugUnitTest :wear:testDebugUnitTest --continue --dependency-verification off --console=plain
+          cd android && ./gradlew :${{ matrix.module }}:testDebugUnitTest --continue --dependency-verification off --console=plain
       - name: Show the pictures
         if: always()
         run: |

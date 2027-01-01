@@ -105,7 +105,7 @@ class RenderTest {
 
     @Test fun icon() {
         val b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(Color.DKGRAY)
-        app.getDrawable(R.drawable.ic_stat_route)!!.apply { setBounds(0, 0, 192, 192); draw(c) }
+        app.getDrawable(dev.nanodash.logger.R.drawable.ic_stat_route)!!.apply { setBounds(0, 0, 192, 192); draw(c) }
         File(System.getenv("SHOTS")!!, "icon.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
