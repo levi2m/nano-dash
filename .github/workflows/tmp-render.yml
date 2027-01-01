@@ -1,0 +1,32 @@
+name: tmp-render
+# Temporary: draws the phone and watch screens so they can be checked by eye. Removed before review.
+on:
+  push:
+    branches: [claude/project-thread-91ktzt]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - name: Render
+        run: |
+          bash tmp-render/setup.sh
+          export SHOTS=$RUNNER_TEMP/shots; mkdir -p "$SHOTS"
+          cd android && ./gradlew :app:testDebugUnitTest :wear:testDebugUnitTest --continue --dependency-verification off --console=plain
+      - name: Show the pictures
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots" && ls -la && tar cf - *.png | gzip -9 | base64 -w 1000 | sed 's/^/SHOTS:/'
