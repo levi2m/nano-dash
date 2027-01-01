@@ -374,7 +374,7 @@ internal fun PillButton(label: String, container: Color, content: Color, outline
  * entry "Stop tracking" (long click) or the real press-and-hold stops it, so the accidental-stop guard stays.
  *
  * Contrast: the label is drawn twice, light on the dark pill and black on the red fill, and the red layer is clipped to the progress,
- * so every part of the text always sits on its own background (light on #232325 13.4:1, black on #F2575C 6.29:1).
+ * so every part of the text always sits on its own background (light on #222226 13.5:1, black on #F2575C 6.29:1).
  */
 @Composable
 private fun HoldToStop(onTick: () -> Unit, onStop: () -> Unit) {

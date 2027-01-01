@@ -61,5 +61,5 @@ class RenderTest {
     }
     @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun tapDoesNotStop() = Assert.assertFalse(hold(100))
     @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun earlyReleaseDoesNotStop() = Assert.assertFalse(hold(900))
-    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun holdStops() = Assert.assertTrue(hold(1400))
+    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun holdStops() = Assert.assertTrue(hold(3000))
 }

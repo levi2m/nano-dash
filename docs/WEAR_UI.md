@@ -94,7 +94,7 @@ Plain words, sentence case, no em dashes, short enough for a 1.47 inch screen. E
 
 ## 6. Accessibility
 
-- **Contrast:** every pair in the token table is above 5.7:1. The hold-to-stop label is drawn twice, light on the dark pill and black on the red fill, with the red layer clipped to the progress, so the text is at least 6.29:1 (black on #F2575C) or 13.4:1 (light on #232325) at every moment of the hold.
+- **Contrast:** every pair in the token table is above 5.7:1. The hold-to-stop label is drawn twice, light on the dark pill and black on the red fill, with the red layer clipped to the progress, so the text is at least 6.29:1 (black on #F2575C) or 13.5:1 (light on #222226) at every moment of the hold.
 - **Touch targets:** the main button is at least 64 dp tall and grows with the font; nothing else is tappable. The secondary pill has a 1 dp #85858B outline (5.73:1 on black) so it is visible on the black ground.
 - **TalkBack, Stop:** a single activation must **not** stop the track (owner decision, it keeps the accidental-stop guard). The button is spoken as "Hold to stop" (the visible text) with the state "Hold for about a second". Its click action is a deliberate no-op labelled "Use the Stop tracking action to stop"; only the Actions menu entry **"Stop tracking"** (long click) or a real press-and-hold stops the track.
 - **TalkBack, status:** every screen has a pane title. "Saved" and the error messages are assertive live regions, "Ready", the spinners ("Starting track", "Saving track") and other messages are polite ones. Titles, "Ready" and the timer are headings. The timer is one merged node, "Recording for 12 minutes 45 seconds", with no live region (it would read every second). The status dots read as their words.

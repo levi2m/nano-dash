@@ -111,12 +111,6 @@ class RenderTest {
     @Test fun settingsLight() = settings("settings-light", 1f, false)
     @Test fun settingsBig() = settings("settings-big", 2f, true)
 
-    @Test fun icon() {
-        val b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(Color.DKGRAY)
-        app.getDrawable(R.drawable.ic_stat_route)!!.apply { setBounds(0, 0, 192, 192); draw(c) }
-        File(System.getenv("SHOTS")!!, "icon.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-
     /** Item 3: Location switched off from the quick settings shade, which does not pause the app. */
     @Test fun locationOffWhileOpen() {
         seed(); rule.setContent { NanoTheme(true) { LoggerScreen() } }
