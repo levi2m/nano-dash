@@ -1,6 +1,5 @@
 package dev.nanodash.core.ride
 
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.atan2

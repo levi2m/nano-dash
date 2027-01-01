@@ -31,7 +31,7 @@ A `.fit` timestamp is a whole second. Records are rounded to the nearest second,
 
 ## Measuring a camera's clock (for another model)
 
-How the 357 to 361 ms was found. Run `tools/ble-spike/set_clock_trials.py` (sets the clock on a second boundary, then records three clips with their first frames spread across the second), then read each clip's creation time with `tools/ble-spike/clip_header.py`. Header times are UTC, whole seconds, about one second after the time in the file name. Each clip says the lag lies between (first frame in your clock − header − 1 s) and (first frame − header). The intersection of the three windows is the answer. `tools/ble-spike/status_probe.py` dumps what the camera sends by itself; it showed no clock in any message.
+How the 357 to 361 ms was found. Run `tools/ble-spike/set_clock_trials.py` (sets the clock on a second boundary, then records three clips with their first frames spread across the second), then read each clip's creation time with `tools/ble-spike/clip_header.py`. Header times are UTC, whole seconds, about one second after the time in the file name. Each clip says the lag lies between (first frame in your clock − header − 1 s) and (first frame − header). The intersection of the three windows is the answer. The camera sends no clock by itself: none showed in any message over a 14 s listen.
 
 ## Real tracks
 

@@ -76,7 +76,7 @@ class ServiceRulesTest {
         val started = StartResult.Started(t, t, t)
         val results = mapOf(
             "A" to started, "B" to StartResult.NoReply, "C" to StartResult.NoReply, "D" to StartResult.NoReply,
-            "E" to StartResult.Rejected(0xDF, t), "F" to StartResult.NotReady,
+            "E" to StartResult.Rejected(0xDF), "F" to StartResult.NotReady,
         )
         val flags = mapOf("A" to true, "B" to true, "C" to false, "D" to null, "E" to true, "F" to true)
         assertEquals(setOf("A", "B"), ServiceRules.camerasToStop(results, flags))

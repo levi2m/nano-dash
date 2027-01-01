@@ -41,8 +41,8 @@ internal object FitCrc {
         c
     }
 
-    fun compute(data: ByteArray, from: Int = 0, to: Int = data.size, start: Int = 0): Int {
-        var crc = start
+    fun compute(data: ByteArray, from: Int = 0, to: Int = data.size): Int {
+        var crc = 0
         for (i in from until to) crc = (crc ushr 8) xor table[(crc xor data[i].toInt()) and 0xFF]
         return crc and 0xFFFF
     }

@@ -20,6 +20,7 @@ android/keystore.properties
 
 # Build output and local config
 android/.gradle/
+android/.kotlin/
 android/**/build/
 android/local.properties
 .idea/

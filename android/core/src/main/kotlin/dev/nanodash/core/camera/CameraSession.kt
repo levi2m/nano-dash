@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,14 +59,14 @@ sealed interface StartResult {
     /** [recordingFlagAt] is when the camera's status first reported recording; null if it did not within the timeout. */
     data class Started(val commandSent: Stamp, val replyAt: Stamp, val recordingFlagAt: Stamp?) : StartResult
     /** The camera answered with a non-zero code. 0xD6 was seen with USB connected; 0xDF means already recording (per Osmosis). */
-    data class Rejected(val code: Int?, val commandSent: Stamp) : StartResult
+    data class Rejected(val code: Int?) : StartResult
     data object NoReply : StartResult
     data object NotReady : StartResult
 }
 
 sealed interface StopResult {
     data class Stopped(val commandSent: Stamp, val replyAt: Stamp, val flagClearedAt: Stamp?) : StopResult
-    data class Rejected(val code: Int?, val commandSent: Stamp) : StopResult
+    data class Rejected(val code: Int?) : StopResult
     data object NoReply : StopResult
     data object NotReady : StopResult
 }
@@ -186,7 +185,7 @@ class CameraSession(
         val reply = request(5_000, { CameraReplies.isRecordReply(it) }) { transport.send(CameraFrames.recordStart(nextSeq())) }
             ?: return StartResult.NoReply
         val replyAt = stamp()
-        if (!CameraReplies.recordAccepted(reply)) return StartResult.Rejected(reply.payload.firstOrNull()?.toInt()?.and(0xFF), sent)
+        if (!CameraReplies.recordAccepted(reply)) return StartResult.Rejected(reply.payload.firstOrNull()?.toInt()?.and(0xFF))
         var flagAt: Stamp? = null
         if (withTimeoutOrNull(8_000) { _recording.first { it == true } } != null) flagAt = stamp()
         return StartResult.Started(sent, replyAt, flagAt)
@@ -198,7 +197,7 @@ class CameraSession(
         val reply = request(5_000, { CameraReplies.isRecordReply(it) }) { transport.send(CameraFrames.recordStop(nextSeq())) }
             ?: return StopResult.NoReply
         val replyAt = stamp()
-        if (!CameraReplies.recordAccepted(reply)) return StopResult.Rejected(reply.payload.firstOrNull()?.toInt()?.and(0xFF), sent)
+        if (!CameraReplies.recordAccepted(reply)) return StopResult.Rejected(reply.payload.firstOrNull()?.toInt()?.and(0xFF))
         var clearedAt: Stamp? = null
         if (withTimeoutOrNull(10_000) { _recording.first { it == false } } != null) clearedAt = stamp()
         return StopResult.Stopped(sent, replyAt, clearedAt)

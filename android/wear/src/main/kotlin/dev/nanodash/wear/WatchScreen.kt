@@ -181,11 +181,7 @@ private fun refusalText(reason: String): Pair<String, String> = when (reason) {
 private fun Ready(camera: WatchCamera,onStart: () -> Unit) {
     Box(Modifier.fillMaxSize().semantics { paneTitle = "Ready" }) {
         Box(Modifier.align(Alignment.TopCenter).padding(top = 30.dp).padding(horizontal = 36.dp)) {
-            when (camera) {
-                WatchCamera.Ready, WatchCamera.Recording -> StatusDot(Tokens.ok, "Camera ready")
-                WatchCamera.Problem -> StatusDot(Tokens.bad, "Camera problem")
-                WatchCamera.None -> StatusDot(Tokens.textMuted, "No camera")
-            }
+            CameraDot(camera, recording = false)
         }
         Box(Modifier.align(Alignment.Center)) { Hero("Ready", LiveRegionMode.Polite) }
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = PILL_GAP)) {
@@ -207,12 +203,7 @@ private fun Recording(state: WatchState, onTick: () -> Unit, onStop: () -> Unit)
                 GpsState.Searching -> StatusDot(Tokens.warn, "GPS searching")
                 GpsState.Off -> StatusDot(Tokens.textMuted, "GPS off")
             }
-            when (state.camera) {
-                WatchCamera.Recording -> StatusDot(Tokens.ok, "Camera recording")
-                WatchCamera.Ready -> StatusDot(Tokens.ok, "Camera ready")
-                WatchCamera.Problem -> StatusDot(Tokens.bad, "Camera problem")
-                WatchCamera.None -> StatusDot(Tokens.textMuted, "No camera")
-            }
+            CameraDot(state.camera, recording = true)
         }
         // One spoken node (merged) instead of the description plus the digits, and a heading as the landmark.
         // No live region here: it would read out every second.
@@ -271,6 +262,15 @@ private fun Hero(text: String, live: LiveRegionMode) {
             style = TextStyle(fontSize = cappedSp(38f), fontWeight = FontWeight.Medium),
         )
     }
+}
+
+/** The camera's state. Before a track ([recording] false) a camera that is already recording reads as ready. */
+@Composable
+private fun CameraDot(camera: WatchCamera, recording: Boolean) = when (camera) {
+    WatchCamera.Recording -> StatusDot(Tokens.ok, if (recording) "Camera recording" else "Camera ready")
+    WatchCamera.Ready -> StatusDot(Tokens.ok, "Camera ready")
+    WatchCamera.Problem -> StatusDot(Tokens.bad, "Camera problem")
+    WatchCamera.None -> StatusDot(Tokens.textMuted, "No camera")
 }
 
 @Composable
