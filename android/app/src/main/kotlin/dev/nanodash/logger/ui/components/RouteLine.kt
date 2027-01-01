@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -63,7 +64,10 @@ fun RouteLine(points: List<Pair<Double, Double>>, modifier: Modifier = Modifier)
             moveTo(at(0).x, at(0).y)
             for (i in 1 until points.size) lineTo(at(i).x, at(i).y)
         }
-        drawPath(path, c.textSecondary, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // The line warms from where it started to where it ended, over a faint wider pass that reads as a glow.
+        val warm = Brush.linearGradient(listOf(c.textSecondary, c.accentText), start = at(0), end = at(points.lastIndex).let { if (it == at(0)) it + Offset(1f, 1f) else it })
+        drawPath(path, c.accent, alpha = 0.16f, style = Stroke(width = 9.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, warm, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawCircle(c.raised, 5.dp.toPx(), at(0))
         drawCircle(c.textSecondary, 5.dp.toPx(), at(0), style = Stroke(width = 2.dp.toPx()))
         drawCircle(c.accentText, 5.dp.toPx(), at(points.lastIndex))   // the darker ember in the light theme: 5.35:1 on the raised surface

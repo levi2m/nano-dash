@@ -19,7 +19,7 @@ Reused from the phone app so the two feel like one product, with one deliberate 
 | Token | Value | Used for | Contrast on black (measured) |
 |---|---|---|---|
 | ground | `#000000` | background | n/a |
-| surface | `#232325` | the Hold to stop button before it fills, other secondary buttons | n/a |
+| surface | `#222226` | the Hold to stop button before it fills, other secondary buttons | n/a |
 | text | `#EDEDED` | the hero and main words | 17.94:1 |
 | text secondary | `#A1A1A6` | status words | 8.16:1 |
 | text muted | `#85858B` | hints | 5.73:1 |
@@ -29,9 +29,9 @@ Reused from the phone app so the two feel like one product, with one deliberate 
 | warn | `#E3B341` | GPS searching | 10.79:1 |
 | bad | `#F2575C` | camera problem, errors | 6.29:1 |
 
-- **Type:** the Wear Material 3 scale. The hero is the largest size on the screen, with tabular figures so the timer does not jitter. Status words use the label size. Sentence case everywhere.
+- **Type:** Geist, bundled with the app (licenses/Geist-OFL.txt); sizes are a share of the screen width. The hero is the largest size on the screen, with tabular figures so the timer does not jitter. Status words use the label size. Sentence case everywhere.
 - **Spacing:** a 4 dp grid. The status line is at the top, the button at the bottom edge, and the hero is centred in the space between them, so it touches neither.
-- **Shape:** one pill, 66 percent of the width and 16 dp from the bottom, so its corners stay inside the round edge. Secondary pills have a 1 dp outline. No cards, no shadows, no gradients.
+- **Shape:** one pill, 66 percent of the width and 16 dp from the bottom, so its corners stay inside the round edge. Secondary pills have a 1 dp outline. A fainter second edge sits 3 dp inside each pill, drawn only, so the touch area is unchanged. No cards, no shadows, no gradients.
 - **Motion:** only the Stop button filling while held, and the spinner.
 
 ## 3. States

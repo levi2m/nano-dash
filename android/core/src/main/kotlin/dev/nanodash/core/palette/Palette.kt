@@ -6,10 +6,10 @@ package dev.nanodash.core.palette
  */
 object Palette {
     /** The phone's page and card surfaces; the watch sits on [BLACK] instead. */
-    const val BG = 0xFF141415L
-    const val CARD = 0xFF19191BL
-    const val RAISED = 0xFF232325L
-    const val HAIRLINE = 0x14EDEDEDL
+    const val BG = 0xFF0A0A0BL
+    const val CARD = 0xFF161619L
+    const val RAISED = 0xFF222226L
+    const val HAIRLINE = 0x17FFFFFFL
     const val BLACK = 0xFF000000L
     const val TEXT = 0xFFEDEDEDL
     const val TEXT_SECONDARY = 0xFFA1A1A6L

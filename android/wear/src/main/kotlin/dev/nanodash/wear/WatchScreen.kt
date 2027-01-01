@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -61,6 +62,10 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -79,6 +84,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The phone app's tokens on true black, as in docs/WEAR_UI.md. */
+@OptIn(ExperimentalTextApi::class)
+private val Geist = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium).map {
+        Font(R.font.geist, weight = it, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight)))
+    },
+)
+
 private object Tokens {
     val ground = Color(Palette.BLACK)
     val surface = Color(Palette.RAISED)
@@ -222,7 +234,7 @@ private fun Recording(state: WatchState, onTick: () -> Unit, onStop: () -> Unit)
             Text(
                 WatchFormat.elapsed(state.elapsedSeconds),
                 color = Tokens.accent,
-                style = TextStyle(fontSize = timerSize(), fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
+                style = TextStyle(fontFamily = Geist, fontSize = timerSize(), fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
             )
         }
         Box(Modifier.padding(bottom = PILL_GAP)) { HoldToStop(onTick, onStop) }
@@ -248,9 +260,9 @@ internal fun Message(title: String, hint: String, button: String, isError: Boole
                 Text(
                     title, color = if (isError) Tokens.bad else Tokens.text, textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
-                    style = TextStyle(fontSize = titleSize(), fontWeight = FontWeight.Medium),
+                    style = TextStyle(fontFamily = Geist, fontSize = titleSize(), fontWeight = FontWeight.Medium),
                 )
-                if (hint.isNotEmpty()) Text(hint, color = Tokens.textMuted, textAlign = TextAlign.Center, style = TextStyle(fontSize = hintSize()))
+                if (hint.isNotEmpty()) Text(hint, color = Tokens.textMuted, textAlign = TextAlign.Center, style = TextStyle(fontFamily = Geist, fontSize = hintSize()))
             }
         }
         Box(Modifier.padding(bottom = PILL_GAP)) {
@@ -267,7 +279,7 @@ private fun Hero(text: String, live: LiveRegionMode) {
         Text(
             text, color = Tokens.text, textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 24.dp).semantics { heading(); liveRegion = live },
-            style = TextStyle(fontSize = heroSize(), fontWeight = FontWeight.Medium),
+            style = TextStyle(fontFamily = Geist, fontSize = heroSize(), fontWeight = FontWeight.Medium),
         )
     }
 }
@@ -285,7 +297,7 @@ private fun CameraDot(camera: WatchCamera, recording: Boolean) = when (camera) {
 private fun StatusDot(color: Color, word: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-        Text(word, color = Tokens.textSecondary, modifier = Modifier.weight(1f, fill = false), style = TextStyle(fontSize = statusSize()))
+        Text(word, color = Tokens.textSecondary, modifier = Modifier.weight(1f, fill = false), style = TextStyle(fontFamily = Geist, fontSize = statusSize()))
     }
 }
 
@@ -319,9 +331,19 @@ private fun Spinner(caption: String?, spoken: String) {
                     topLeft = Offset(4f, 4f), size = Size(size.width - 8f, size.height - 8f), style = Stroke(width = 6f, cap = StrokeCap.Round),
                 )
             }
-            if (caption != null) Text(caption, color = Tokens.textSecondary, textAlign = TextAlign.Center, style = TextStyle(fontSize = 14.sp))
+            if (caption != null) Text(caption, color = Tokens.textSecondary, textAlign = TextAlign.Center, style = TextStyle(fontFamily = Geist, fontSize = 14.sp))
         }
     }
+}
+
+/** A second, fainter edge 3 dp inside the pill, so it reads as a key set in a rim. Drawn only: the size and touch area stay. */
+private fun Modifier.innerRing(color: Color) = drawWithContent {
+    drawContent()
+    val gap = 3.dp.toPx()
+    drawRoundRect(
+        color, topLeft = Offset(gap, gap), size = Size(size.width - 2 * gap, size.height - 2 * gap),
+        cornerRadius = CornerRadius(size.height / 2 - gap), style = Stroke(width = 1.dp.toPx()),
+    )
 }
 
 /** A wide pill at the bottom edge, at least 64 dp tall, so a gloved thumb cannot miss it. */
@@ -332,12 +354,13 @@ internal fun PillButton(label: String, container: Color, content: Color, outline
         Modifier.fillMaxWidth(PILL_WIDTH).heightIn(min = 64.dp).clip(shape).background(container)
             // The secondary pill gets a 1 dp muted outline (5.73:1 on black) so it is visible against the ground.
             .then(if (outlined) Modifier.border(1.dp, Tokens.textMuted, shape) else Modifier)
+            .innerRing(if (outlined) Tokens.text.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.28f))
             .semantics { role = Role.Button }.clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label, color = content, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-            style = TextStyle(fontSize = buttonSize(), fontWeight = FontWeight.Medium),
+            style = TextStyle(fontFamily = Geist, fontSize = buttonSize(), fontWeight = FontWeight.Medium),
         )
     }
 }
@@ -363,10 +386,11 @@ private fun HoldToStop(onTick: () -> Unit, onStop: () -> Unit) {
         if (fired) { delay(REARM_MS); fired = false; progress = 0f }
     }
     val shape = RoundedCornerShape(32.dp)
-    val labelStyle = TextStyle(fontSize = buttonSize(), fontWeight = FontWeight.Medium)
+    val labelStyle = TextStyle(fontFamily = Geist, fontSize = buttonSize(), fontWeight = FontWeight.Medium)
     Box(
         Modifier.fillMaxWidth(PILL_WIDTH).heightIn(min = 64.dp).clip(shape).background(Tokens.surface)
             .border(1.dp, Tokens.textMuted, shape)
+            .innerRing(Tokens.text.copy(alpha = 0.10f))
             .semantics {
                 role = Role.Button
                 contentDescription = "Hold to stop"
