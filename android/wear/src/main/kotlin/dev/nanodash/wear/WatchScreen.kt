@@ -238,7 +238,7 @@ internal fun Message(title: String, hint: String, button: String, isError: Boole
     Column(Modifier.fillMaxSize().semantics { paneTitle = title }, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 30.dp).padding(top = 24.dp)
+                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 30.dp).padding(top = 16.dp)
                     .semantics(mergeDescendants = true) {
                         liveRegion = if (isError) LiveRegionMode.Assertive else LiveRegionMode.Polite
                     },

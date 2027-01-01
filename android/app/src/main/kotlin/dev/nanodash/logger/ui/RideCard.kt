@@ -100,23 +100,25 @@ internal fun RideCard(ride: RideSummary, emphasise: Boolean, unit: SpeedUnit, on
 
         // Ember marks one action, so only the newest track gets it, and none while a track records.
         val main = if (emphasise) ButtonKind.Primary else ButtonKind.Secondary
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
-            when {
-                ride.hasFit -> {
-                    NanoButton(if (ride.fits.size > 1) "Share .fit files" else "Share .fit", onShareFit, Modifier.weight(1f), main, height = 48.dp)
-                    NanoButton("All files", onShareAll, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
-                }
-                ride.fixes > 0 -> {
-                    NanoButton("Rebuild .fit", onRebuild, Modifier.weight(1f), main, height = 48.dp)
-                    NanoButton("All files", onShareAll, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
-                }
-                else -> NanoButton("Share raw files", onShareAll, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
+        // At large font sizes two buttons do not fit side by side, so they stack.
+        val stacked = LocalDensity.current.fontScale > 1.3f
+        val mainAction: Pair<String, () -> Unit>? = when {
+            ride.hasFit -> (if (ride.fits.size > 1) "Share .fit files" else "Share .fit") to onShareFit
+            ride.fixes > 0 -> "Rebuild .fit" to onRebuild
+            else -> null
+        }
+        val filesLabel = if (mainAction == null) "Share raw files" else "All files"
+        if (stacked) {
+            mainAction?.let { (label, action) -> NanoButton(label, action, Modifier.fillMaxWidth(), main, height = 48.dp) }
+            NanoButton(filesLabel, onShareAll, Modifier.fillMaxWidth(), ButtonKind.Secondary, height = 48.dp)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
+                mainAction?.let { (label, action) -> NanoButton(label, action, Modifier.weight(1f), main, height = 48.dp) }
+                NanoButton(filesLabel, onShareAll, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)
             }
         }
         healthNote?.let { Notice(it) }
         val heartRateLabel = if (ride.heartRateReadings > 0) "Update heart rate" else "Add heart rate"
-        // At large font sizes the two do not fit side by side, so they stack.
-        val stacked = LocalDensity.current.fontScale > 1.3f
         if (stacked && onAddHeartRate != null) NanoButton(heartRateLabel, onAddHeartRate, Modifier.fillMaxWidth(), ButtonKind.Secondary, height = 48.dp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
             if (!stacked && onAddHeartRate != null) NanoButton(heartRateLabel, onAddHeartRate, Modifier.weight(1f), ButtonKind.Secondary, height = 48.dp)

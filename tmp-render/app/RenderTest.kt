@@ -80,6 +80,15 @@ class RenderTest {
         RideStore.update { RideUiState() }
     }
 
+    @Test @Config(sdk = [36], qualifiers = "en-rGB-w384dp-h832dp-xxhdpi") fun docs() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        RideStore.update { RideUiState() }; RideFiles.root(app).deleteRecursively()
+        rule.setContent { NanoTheme(true) { LoggerScreen() } }
+        rule.waitUntil(5000) { rule.onAllNodesWithText("No tracks yet").fetchSemanticsNodes().isNotEmpty() }
+        save(rule.activity.window.decorView, "docs")
+    }
+
     private fun cards(name: String, scale: Float, dark: Boolean) {
         RuntimeEnvironment.setFontScale(scale)
         val dir = File(app.cacheDir, "r").apply { mkdirs() }; File(dir, "ride-1.fit").writeText("x"); File(dir, "ride-2.fit").writeText("x")
