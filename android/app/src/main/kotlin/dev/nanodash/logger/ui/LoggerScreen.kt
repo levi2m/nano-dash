@@ -452,13 +452,14 @@ fun LoggerScreen() {
 @Composable
 private fun Header(onSettings: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = Space.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-        RouteMark(Modifier.size(40.dp))
+        RouteMark(Modifier.size(36.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text("Nano Dash", Modifier.semantics { heading() }, style = NanoText.title, color = nanoColors.text)
             Text("Track logger for the Osmo Nano", style = NanoText.label, color = nanoColors.textMuted)
         }
         OutlinedButton(
             onSettings, Modifier.heightIn(min = 48.dp), shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = Space.l),   // narrow enough for the line under the name to stay whole
             border = BorderStroke(1.dp, nanoColors.hairline),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = nanoColors.shell),
         ) { Text("Settings", style = NanoText.button, color = nanoColors.text) }

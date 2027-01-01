@@ -117,7 +117,7 @@ object NanoText {
     val heading = TextStyle(fontFamily = face, fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.2).sp)
     val body = TextStyle(fontFamily = face, fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal)
     val bodyNumbers = body.copy(fontFeatureSettings = TABULAR)
-    val label = TextStyle(fontFamily = face, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.1.sp)
+    val label = TextStyle(fontFamily = face, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal)
     val button = TextStyle(fontFamily = face, fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
 }
 

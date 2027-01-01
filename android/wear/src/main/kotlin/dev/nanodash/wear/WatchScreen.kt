@@ -123,9 +123,9 @@ private fun fitSp(base: Float, maxShare: Float): TextUnit {
 // Shares of the screen width, chosen so each text fits at 192 dp, the smallest watch, and still grows with the font size at 240 dp.
 @Composable private fun timerSize() = fitSp(46f, 0.19f)
 @Composable private fun heroSize() = fitSp(38f, 0.18f)
-@Composable private fun titleSize() = fitSp(24f, 0.105f)
-@Composable private fun buttonSize() = fitSp(18f, 0.09f)
-@Composable private fun hintSize() = fitSp(14f, 0.075f)
+@Composable private fun titleSize() = fitSp(22f, 0.095f)
+@Composable private fun buttonSize() = fitSp(17f, 0.082f)
+@Composable private fun hintSize() = fitSp(13f, 0.07f)
 @Composable private fun statusSize() = fitSp(13f, 0.07f)
 
 /** Picks the screen from the link and a few local facts, and turns taps into commands. */

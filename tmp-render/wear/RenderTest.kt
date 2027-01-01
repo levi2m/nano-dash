@@ -54,12 +54,12 @@ class RenderTest {
         val n = rule.onNodeWithContentDescription("Hold to stop")
         n.performTouchInput { down(center) }
         var t = 0L
-        while (t < ms) { rule.mainClock.advanceTimeBy(16); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(16)); t += 16 }
+        while (t < ms) { Thread.sleep(16); rule.mainClock.advanceTimeBy(16); org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(16)); t += 16 }
         rule.mainClock.advanceTimeBy(32)
         n.performTouchInput { up() }
         return field<kotlinx.coroutines.channels.Channel<*>>(link, "commands").tryReceive().isSuccess
     }
     @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun tapDoesNotStop() = Assert.assertFalse(hold(100))
     @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun earlyReleaseDoesNotStop() = Assert.assertFalse(hold(900))
-    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun holdStops() = Assert.assertTrue(hold(3000))
+    @Test @Config(sdk = [36], qualifiers = "w240dp-h240dp-round-xhdpi") fun holdStops() = Assert.assertTrue(hold(1600))
 }
