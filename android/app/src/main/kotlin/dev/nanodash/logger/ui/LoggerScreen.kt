@@ -1,8 +1,12 @@
 package dev.nanodash.logger.ui
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -101,6 +105,14 @@ fun LoggerScreen() {
         gps = GpsReadiness.of(context)
         resumes++
         onPauseOrDispose { }
+    }
+    // The quick settings panel switches location without pausing the app, so listen for that too.
+    DisposableEffect(Unit) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) { gps = GpsReadiness.of(c) }
+        }
+        ContextCompat.registerReceiver(context, receiver, IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { context.unregisterReceiver(receiver) }
     }
 
     var headsetMic by remember { mutableStateOf(AppPrefs.headsetMic(context)) }

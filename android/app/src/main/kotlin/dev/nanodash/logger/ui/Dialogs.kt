@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -115,8 +116,7 @@ internal fun SettingsDialog(
 private fun <T> ChoiceRow(title: String, description: String, options: List<T>, current: T, label: (T) -> String, onPick: (T) -> Unit) {
     val c = nanoColors
     val shape = RoundedCornerShape(Radius.control)
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(title, style = NanoText.body, color = c.text)
+    val picker = @Composable {
         Row(Modifier.clip(shape).background(c.raised).border(1.dp, c.hairline, shape).selectableGroup().semantics { contentDescription = description }) {
             options.forEach { option ->
                 val selected = option == current
@@ -134,6 +134,18 @@ private fun <T> ChoiceRow(title: String, description: String, options: List<T>, 
                     )
                 }
             }
+        }
+    }
+    // At large font sizes the choices need the whole width, so they go under the title.
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Text(title, style = NanoText.body, color = c.text)
+            picker()
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(title, style = NanoText.body, color = c.text)
+            picker()
         }
     }
 }
@@ -161,8 +173,16 @@ private fun SettingRow(title: String, value: String, actionLabel: String, onClic
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
-        Text(title, style = NanoText.body, color = nanoColors.text)
-        Text(value, Modifier.weight(1f), style = NanoText.label, color = nanoColors.textSecondary, textAlign = TextAlign.End)
+        if (LocalDensity.current.fontScale > 1.3f) {
+            // Side by side, large text squeezes the value into a narrow column, so it goes under the title.
+            Column(Modifier.weight(1f).padding(vertical = Space.xs)) {
+                Text(title, style = NanoText.body, color = nanoColors.text)
+                Text(value, style = NanoText.label, color = nanoColors.textSecondary)
+            }
+        } else {
+            Text(title, style = NanoText.body, color = nanoColors.text)
+            Text(value, Modifier.weight(1f), style = NanoText.label, color = nanoColors.textSecondary, textAlign = TextAlign.End)
+        }
         Chevron()
     }
 }

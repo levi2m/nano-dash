@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -100,12 +101,20 @@ private const val START_TIMEOUT_MS = 8_000L
 private const val PILL_WIDTH = 0.66f
 private val PILL_GAP = 16.dp
 
-/** A font size that follows the system font scale up to 1.3x, then stops, so the big timer and hero words never outgrow a round screen. */
+/** A font size that follows the system font scale but stops at [maxShare] of the screen width, so large text on a small round screen is never cut off or drawn over its neighbours. */
 @Composable
-private fun cappedSp(base: Float, maxScale: Float = 1.3f): TextUnit {
-    val scale = LocalDensity.current.fontScale
-    return (base * minOf(scale, maxScale) / scale).sp
+private fun fitSp(base: Float, maxShare: Float): TextUnit {
+    val cap = LocalConfiguration.current.screenWidthDp * maxShare
+    return with(LocalDensity.current) { minOf(base.sp.toDp(), cap.dp).toSp() }
 }
+
+// Shares of the screen width, chosen so each text fits at 192 dp, the smallest watch, and still grows with the font size at 240 dp.
+@Composable private fun timerSize() = fitSp(46f, 0.19f)
+@Composable private fun heroSize() = fitSp(38f, 0.18f)
+@Composable private fun titleSize() = fitSp(24f, 0.105f)
+@Composable private fun buttonSize() = fitSp(18f, 0.09f)
+@Composable private fun hintSize() = fitSp(14f, 0.075f)
+@Composable private fun statusSize() = fitSp(13f, 0.07f)
 
 /** Picks the screen from the link and a few local facts, and turns taps into commands. */
 @Composable
@@ -179,12 +188,11 @@ private fun refusalText(reason: String): Pair<String, String> = when (reason) {
 
 @Composable
 private fun Ready(camera: WatchCamera,onStart: () -> Unit) {
-    Box(Modifier.fillMaxSize().semantics { paneTitle = "Ready" }) {
-        Box(Modifier.align(Alignment.TopCenter).padding(top = 30.dp).padding(horizontal = 36.dp)) {
-            CameraDot(camera, recording = false)
-        }
-        Box(Modifier.align(Alignment.Center)) { Hero("Ready", LiveRegionMode.Polite) }
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = PILL_GAP)) {
+    Column(Modifier.fillMaxSize().semantics { paneTitle = "Ready" }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.padding(top = 30.dp).padding(horizontal = 30.dp)) { CameraDot(camera, recording = false) }
+        // The word takes the space between the status and the button, so it can touch neither.
+        Box(Modifier.weight(1f)) { Hero("Ready", LiveRegionMode.Polite) }
+        Box(Modifier.padding(bottom = PILL_GAP)) {
             PillButton("Start tracking", Tokens.accent, Tokens.onAccent, onClick = onStart)
         }
     }
@@ -192,9 +200,9 @@ private fun Ready(camera: WatchCamera,onStart: () -> Unit) {
 
 @Composable
 private fun Recording(state: WatchState, onTick: () -> Unit, onStop: () -> Unit) {
-    Box(Modifier.fillMaxSize().semantics { paneTitle = "Recording" }) {
+    Column(Modifier.fillMaxSize().semantics { paneTitle = "Recording" }, horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            Modifier.align(Alignment.TopCenter).padding(top = 26.dp).padding(horizontal = 36.dp),
+            Modifier.padding(top = 26.dp).padding(horizontal = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -207,17 +215,17 @@ private fun Recording(state: WatchState, onTick: () -> Unit, onStop: () -> Unit)
         }
         // One spoken node (merged) instead of the description plus the digits, and a heading as the landmark.
         // No live region here: it would read out every second.
-        Box(Modifier.align(Alignment.Center).semantics(mergeDescendants = true) {
+        Box(Modifier.weight(1f).semantics(mergeDescendants = true) {
             heading()
             contentDescription = "Recording for ${WatchFormat.spoken(state.elapsedSeconds)}"
-        }) {
+        }, contentAlignment = Alignment.Center) {
             Text(
                 WatchFormat.elapsed(state.elapsedSeconds),
                 color = Tokens.accent,
-                style = TextStyle(fontSize = cappedSp(46f), fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
+                style = TextStyle(fontSize = timerSize(), fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
             )
         }
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = PILL_GAP)) { HoldToStop(onTick, onStop) }
+        Box(Modifier.padding(bottom = PILL_GAP)) { HoldToStop(onTick, onStop) }
     }
 }
 
@@ -230,7 +238,7 @@ internal fun Message(title: String, hint: String, button: String, isError: Boole
     Column(Modifier.fillMaxSize().semantics { paneTitle = title }, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 30.dp).padding(top = 24.dp)
+                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 30.dp).padding(top = 16.dp)
                     .semantics(mergeDescendants = true) {
                         liveRegion = if (isError) LiveRegionMode.Assertive else LiveRegionMode.Polite
                     },
@@ -240,9 +248,9 @@ internal fun Message(title: String, hint: String, button: String, isError: Boole
                 Text(
                     title, color = if (isError) Tokens.bad else Tokens.text, textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
-                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Medium),
+                    style = TextStyle(fontSize = titleSize(), fontWeight = FontWeight.Medium),
                 )
-                if (hint.isNotEmpty()) Text(hint, color = Tokens.textMuted, textAlign = TextAlign.Center, style = TextStyle(fontSize = 14.sp))
+                if (hint.isNotEmpty()) Text(hint, color = Tokens.textMuted, textAlign = TextAlign.Center, style = TextStyle(fontSize = hintSize()))
             }
         }
         Box(Modifier.padding(bottom = PILL_GAP)) {
@@ -259,7 +267,7 @@ private fun Hero(text: String, live: LiveRegionMode) {
         Text(
             text, color = Tokens.text, textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 24.dp).semantics { heading(); liveRegion = live },
-            style = TextStyle(fontSize = cappedSp(38f), fontWeight = FontWeight.Medium),
+            style = TextStyle(fontSize = heroSize(), fontWeight = FontWeight.Medium),
         )
     }
 }
@@ -277,7 +285,7 @@ private fun CameraDot(camera: WatchCamera, recording: Boolean) = when (camera) {
 private fun StatusDot(color: Color, word: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-        Text(word, color = Tokens.textSecondary, modifier = Modifier.weight(1f, fill = false), style = TextStyle(fontSize = 13.sp))
+        Text(word, color = Tokens.textSecondary, modifier = Modifier.weight(1f, fill = false), style = TextStyle(fontSize = statusSize()))
     }
 }
 
@@ -316,7 +324,7 @@ private fun Spinner(caption: String?, spoken: String) {
     }
 }
 
-/** A wide pill at the bottom edge, at least 64 dp tall (it grows with large fonts), so a gloved thumb cannot miss it. */
+/** A wide pill at the bottom edge, at least 64 dp tall, so a gloved thumb cannot miss it. */
 @Composable
 internal fun PillButton(label: String, container: Color, content: Color, outlined: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(32.dp)
@@ -329,7 +337,7 @@ internal fun PillButton(label: String, container: Color, content: Color, outline
     ) {
         Text(
             label, color = content, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(fontSize = buttonSize(), fontWeight = FontWeight.Medium),
         )
     }
 }
@@ -355,7 +363,7 @@ private fun HoldToStop(onTick: () -> Unit, onStop: () -> Unit) {
         if (fired) { delay(REARM_MS); fired = false; progress = 0f }
     }
     val shape = RoundedCornerShape(32.dp)
-    val labelStyle = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium)
+    val labelStyle = TextStyle(fontSize = buttonSize(), fontWeight = FontWeight.Medium)
     Box(
         Modifier.fillMaxWidth(PILL_WIDTH).heightIn(min = 64.dp).clip(shape).background(Tokens.surface)
             .border(1.dp, Tokens.textMuted, shape)
