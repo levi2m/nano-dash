@@ -17,6 +17,8 @@ Credits and sources
   SDK. "FIT" and "Garmin" are trademarks of Garmin Ltd. or its subsidiaries.
 * Third-party libraries are used under their own licences: AndroidX and Jetpack Compose, Kotlin and kotlinx.coroutines
   (Apache License 2.0).
+* The Geist typeface, Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font), is included in
+  both apps under the SIL Open Font License 1.1 (licenses/Geist-OFL.txt).
 
 Safety
 ------

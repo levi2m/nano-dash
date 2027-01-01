@@ -11,6 +11,9 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,8 +28,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,9 +41,15 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
@@ -75,6 +86,8 @@ import dev.nanodash.logger.ui.components.Health
 import dev.nanodash.logger.ui.components.NanoButton
 import dev.nanodash.logger.ui.components.Notice
 import dev.nanodash.logger.ui.components.RouteMark
+import dev.nanodash.logger.ui.components.reducedMotion
+import dev.nanodash.logger.ui.theme.NanoEase
 import dev.nanodash.logger.ui.theme.NanoText
 import dev.nanodash.logger.ui.theme.Space
 import dev.nanodash.logger.ui.theme.nanoColors
@@ -251,8 +264,24 @@ fun LoggerScreen() {
         if (fine) LoggerService.start(context) else locationLauncher.launch(permissions)
     }
 
+    // The screen rises into place once when the app is opened, never again while scrolling. With animations off it is just there.
+    val still = reducedMotion()
+    var entered by rememberSaveable { mutableStateOf(false) }
+    val arrival = remember { Animatable(if (entered || still) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        arrival.animateTo(1f, tween(600, easing = NanoEase))
+        entered = true
+    }
+
     LazyColumn(
-        Modifier.fillMaxSize().background(c.bg).systemBarsPadding(),
+        Modifier.fillMaxSize().background(c.bg).drawBehind {
+            // A faint ember light from the top corner, behind everything.
+            val centre = Offset(size.width * 0.15f, 0f)
+            drawRect(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.13f), Color.Transparent), center = centre, radius = size.width * 1.1f))
+        }.systemBarsPadding().graphicsLayer {
+            alpha = arrival.value
+            translationY = (1f - arrival.value) * 24.dp.toPx()
+        },
         contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.l),
         verticalArrangement = Arrangement.spacedBy(Space.l),
     ) {
@@ -283,7 +312,7 @@ fun LoggerScreen() {
                 )
             }
         }
-        item { Text("Tracks", Modifier.padding(top = Space.s).semantics { heading() }, style = NanoText.title, color = c.text) }
+        item { Text("Tracks", Modifier.padding(top = Space.xl).semantics { heading() }, style = NanoText.title, color = c.text) }
         // The ride being recorded is the newest folder; it has no result yet, so it joins the list when it stops.
         val list = rides?.let { if (ui.recording) it.drop(1) else it }
         when {
@@ -423,11 +452,16 @@ fun LoggerScreen() {
 @Composable
 private fun Header(onSettings: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = Space.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-        RouteMark(Modifier.size(40.dp))
+        RouteMark(Modifier.size(36.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text("Nano Dash", Modifier.semantics { heading() }, style = NanoText.title, color = nanoColors.text)
             Text("Track logger for the Osmo Nano", style = NanoText.label, color = nanoColors.textMuted)
         }
-        TextButton(onSettings, Modifier.heightIn(min = 48.dp)) { Text("Settings", style = NanoText.button, color = nanoColors.text) }
+        OutlinedButton(
+            onSettings, Modifier.heightIn(min = 48.dp), shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = Space.l),   // narrow enough for the line under the name to stay whole
+            border = BorderStroke(1.dp, nanoColors.hairline),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = nanoColors.shell),
+        ) { Text("Settings", style = NanoText.button, color = nanoColors.text) }
     }
 }

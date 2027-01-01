@@ -63,7 +63,7 @@ internal fun RideCard(ride: RideSummary, emphasise: Boolean, unit: SpeedUnit, on
         if (ride.route.size >= 2) {
             RouteLine(
                 ride.route,
-                Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(Radius.small)).background(c.raised)
+                Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(Radius.control)).background(c.raised)
                     .clickable(onClickLabel = "Open the route in a maps app", role = Role.Button, onClick = onOpenRoute)
                     .semantics { contentDescription = "Route of the track, drawn from ${ride.fixes} GPS fixes" },
             )
@@ -85,7 +85,7 @@ internal fun RideCard(ride: RideSummary, emphasise: Boolean, unit: SpeedUnit, on
             listOfNotNull(
                 count(ride.fixes, "GPS fix", "GPS fixes"),
                 ride.heartRateReadings.takeIf { it > 0 }?.let { count(it, "heart rate reading", "heart rate readings") },
-                "%,d KB".format(ride.sizeKb),
+                "%,d\u00A0KB".format(ride.sizeKb),
             ).joinToString(", "),
             style = NanoText.label, color = c.textMuted,
         )

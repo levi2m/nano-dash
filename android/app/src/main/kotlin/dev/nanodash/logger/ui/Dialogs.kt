@@ -20,9 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -48,7 +49,6 @@ import dev.nanodash.logger.BuildConfigInfo
 import dev.nanodash.logger.VoiceMode
 import dev.nanodash.logger.ui.components.SectionLabel
 import dev.nanodash.logger.ui.theme.NanoText
-import dev.nanodash.logger.ui.theme.Radius
 import dev.nanodash.logger.ui.theme.Space
 import dev.nanodash.logger.ui.theme.nanoColors
 import androidx.compose.ui.unit.dp
@@ -79,6 +79,7 @@ internal fun SettingsDialog(
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.border(1.dp, c.hairline, MaterialTheme.shapes.extraLarge),
         containerColor = c.card,
         title = { Text("Settings", style = NanoText.title, color = c.text, modifier = Modifier.semantics { heading() }) },
         text = {
@@ -115,7 +116,7 @@ internal fun SettingsDialog(
 @Composable
 private fun <T> ChoiceRow(title: String, description: String, options: List<T>, current: T, label: (T) -> String, onPick: (T) -> Unit) {
     val c = nanoColors
-    val shape = RoundedCornerShape(Radius.control)
+    val shape = CircleShape
     val picker = @Composable {
         Row(Modifier.clip(shape).background(c.raised).border(1.dp, c.hairline, shape).selectableGroup().semantics { contentDescription = description }) {
             options.forEach { option ->
@@ -123,7 +124,8 @@ private fun <T> ChoiceRow(title: String, description: String, options: List<T>, 
                 Box(
                     Modifier.heightIn(min = 48.dp)
                         .selectable(selected = selected, role = Role.RadioButton, onClick = { onPick(option) })
-                        .background(if (selected) c.fill else c.raised).padding(horizontal = Space.m),
+                        // The fill sits inside the track; the whole 48 dp height still takes the touch.
+                        .padding(4.dp).clip(shape).background(if (selected) c.fill else c.raised).padding(horizontal = Space.m),
                     contentAlignment = Alignment.Center,
                 ) {
                     // Heavier as well as filled, so the choice does not rest on colour alone.
@@ -205,6 +207,7 @@ internal fun WatchGuideDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.border(1.dp, c.hairline, MaterialTheme.shapes.extraLarge),
         containerColor = c.card,
         title = { Text("Put the watch app on your watch", style = NanoText.title, color = c.text) },
         text = {
@@ -228,6 +231,7 @@ internal fun ChooseWatchDialog(onPick: (name: String, address: String) -> Unit, 
     val devices = remember { pairedDevices(context) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.border(1.dp, c.hairline, MaterialTheme.shapes.extraLarge),
         containerColor = c.card,
         title = { Text("Which is your watch?", style = NanoText.title, color = c.text) },
         text = {
@@ -262,6 +266,7 @@ internal fun DeleteTrackDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val c = nanoColors
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.border(1.dp, c.hairline, MaterialTheme.shapes.extraLarge),
         containerColor = c.card,
         title = { Text("Delete this track?", style = NanoText.title, color = c.text) },
         text = { Text("Its GPS, motion and camera timing files are removed from this phone. Copies you already shared are not affected.", style = NanoText.body, color = c.textSecondary) },

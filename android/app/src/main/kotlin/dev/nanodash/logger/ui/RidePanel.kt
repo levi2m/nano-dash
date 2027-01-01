@@ -1,5 +1,6 @@
 package dev.nanodash.logger.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +26,7 @@ import dev.nanodash.logger.CameraUi
 import dev.nanodash.core.audio.MicStatus
 import dev.nanodash.logger.GpsReadiness
 import dev.nanodash.logger.RideUiState
+import dev.nanodash.logger.ui.components.ButtonGlyph
 import dev.nanodash.logger.ui.components.ButtonKind
 import dev.nanodash.logger.ui.components.Hairline
 import dev.nanodash.logger.ui.components.Health
@@ -40,6 +43,7 @@ internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadin
     val c = nanoColors
     Panel {
         if (ui.recording) {
+            RecordingTag()
             // The speed is the one bright figure. Without a fix there is nothing honest to show at that size, so say so quietly.
             // The height is a minimum so the figure can grow with the phone's font size instead of being cut off.
             Box(Modifier.fillMaxWidth().heightIn(min = 96.dp), contentAlignment = Alignment.CenterStart) {
@@ -124,13 +128,26 @@ internal fun RidePanel(ui: RideUiState, cam: CameraUi, now: Long, gps: GpsReadin
     }
 }
 
+/** Says in a word what the big figures are: a track is being recorded. */
+@Composable
+private fun RecordingTag() {
+    val c = nanoColors
+    Row(
+        Modifier.background(c.accent.copy(alpha = 0.12f), CircleShape).padding(horizontal = Space.m, vertical = Space.xs).semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Box(Modifier.size(6.dp).background(c.accent, CircleShape))
+        Text("Recording", style = NanoText.label, color = c.accentText)
+    }
+}
+
 @Composable
 internal fun ActionArea(ui: RideUiState, onStart: () -> Unit, onStop: () -> Unit, onOpenSettings: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
         if (ui.recording) {
-            NanoButton("Stop tracking", onStop, Modifier.fillMaxWidth(), ButtonKind.Danger, height = 72.dp)
+            NanoButton("Stop tracking", onStop, Modifier.fillMaxWidth(), ButtonKind.Danger, height = 72.dp, glyph = ButtonGlyph.Stop)
         } else {
-            NanoButton("Start tracking", onStart, Modifier.fillMaxWidth(), ButtonKind.Primary, height = 72.dp, enabled = !ui.saving)
+            NanoButton("Start tracking", onStart, Modifier.fillMaxWidth(), ButtonKind.Primary, height = 72.dp, enabled = !ui.saving, glyph = ButtonGlyph.Go)
         }
         // The camera panel below says when no camera is ready, so only the result of the last action is repeated here.
         ui.cameraNote?.let { Notice(it.text, health = if (it.problem) Health.Wait else Health.Off) }
