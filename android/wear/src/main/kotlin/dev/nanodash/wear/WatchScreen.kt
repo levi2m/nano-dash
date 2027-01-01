@@ -324,7 +324,7 @@ private fun Spinner(caption: String?, spoken: String) {
     }
 }
 
-/** A wide pill at the bottom edge, at least 64 dp tall (it grows with large fonts), so a gloved thumb cannot miss it. */
+/** A wide pill at the bottom edge, at least 64 dp tall, so a gloved thumb cannot miss it. */
 @Composable
 internal fun PillButton(label: String, container: Color, content: Color, outlined: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(32.dp)

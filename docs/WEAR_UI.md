@@ -6,7 +6,7 @@ Companion to [WEAR_OS.md](WEAR_OS.md). That file says how the watch talks to the
 
 A user who has already decided to track. They glance at the wrist for half a second, in wind and vibration, often in gloves. So:
 
-- **One job per screen, one thing that leads.** The middle of the screen holds a single hero: the word "Ready", then the running time, then a spinner. Nothing else competes with it.
+- **One job per screen, one thing that leads.** The space between the status and the button holds a single hero: the word "Ready", then the running time, then a spinner. Nothing else competes with it.
 - **Three words of text at most** around the hero. Status is carried by a dot plus a word, never by colour alone.
 - **Big targets.** The main button is a wide pill at the bottom, at least 64 dp tall (Wear's own minimum is 48 dp; gloves need more).
 - **Stopping is deliberate, starting is easy.** Start is one tap. Stop is press and hold, so a bump of the wrist cannot end a track.
@@ -30,7 +30,7 @@ Reused from the phone app so the two feel like one product, with one deliberate 
 | bad | `#F2575C` | camera problem, errors | 6.29:1 |
 
 - **Type:** the Wear Material 3 scale. The hero is the largest size on the screen, with tabular figures so the timer does not jitter. Status words use the label size. Sentence case everywhere.
-- **Spacing:** a 4 dp grid. The hero sits in the vertical middle; the status line above it; the button at the bottom edge.
+- **Spacing:** a 4 dp grid. The status line is at the top, the button at the bottom edge, and the hero is centred in the space between them, so it touches neither.
 - **Shape:** one pill, 66 percent of the width and 16 dp from the bottom, so its corners stay inside the round edge. Secondary pills have a 1 dp outline. No cards, no shadows, no gradients.
 - **Motion:** only the Stop button filling while held, and the spinner.
 
@@ -100,7 +100,7 @@ Plain words, sentence case, no em dashes, short enough for a 1.47 inch screen. E
 - **TalkBack, status:** every screen has a pane title. "Saved" and the error messages are assertive live regions, "Ready", the spinners ("Starting track", "Saving track") and other messages are polite ones. Titles, "Ready" and the timer are headings. The timer is one merged node, "Recording for 12 minutes 45 seconds", with no live region (it would read every second). The status dots read as their words.
 - **Allow Bluetooth** uses the same pill (Button role) and message layout as the other screens.
 - **Not colour alone:** every dot has a word beside it.
-- **Large text:** pills are at least 64 dp and grow, labels wrap, status words wrap, the message text scrolls above the button. The timer and the hero word follow the font scale up to 1.3x and then stop growing, so they fit a round screen. Reasoned, not yet tried on a device at 1.3x and 2x. The TalkBack behaviour above was reasoned from the source and installed on the watch; the owner has not confirmed it with TalkBack yet.
+- **Large text:** every text follows the font scale until it reaches a share of the screen width (`fitSp` in `WatchScreen.kt`), then stops. So on a 240 dp screen text grows to about 1.2x to 1.3x (the timer and title less), and on a 192 dp screen the largest words are smaller than on a big watch. Message text scrolls if it still does not fit. Checked in pictures drawn by a test tool at 192, 225 and 240 dp, at normal size and 1.3x; not yet seen on a watch. The TalkBack behaviour above was reasoned from the source and installed on the watch; the owner has not confirmed it with TalkBack yet.
 - **Reduced motion:** with the system animation scale at 0 the spinner is a still arc.
 - **Haptics:** start, stop and error each have a different pattern, so they can be told apart without looking.
 
