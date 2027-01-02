@@ -2,7 +2,7 @@
 
 Idea: record the rider's Bluetooth helmet headset on the phone while the track runs, so the audio can be lined up with the video in an editor. This file says what is built, what is decided, and what is not proven.
 
-**Status: built, never run on a real phone and headset.** CI builds and lints it; nothing about routing, quality or sync has been observed.
+**Status: works on one phone and one headset; the voice setting is still open.** On the first test ride (Samsung SM-S938B, one Bluetooth helmet headset) three short tracks each got an `audio.m4a`, far too loud with the call setting (see "Voice setting"), and the offset to the video was measured on one of them (see "Measured sync"). `Natural`, the default, and `Raw` have not been tried on a ride. Other phones and headsets are untested.
 
 ## How it works
 
@@ -34,10 +34,10 @@ Samsung SM-S938B, one Bluetooth helmet headset, Osmo Nano, track of 5 minutes. T
 
 ## Not proven (label as such)
 
-- That Android lists your headset's microphone before a call or recording starts, and that the row turns green and back when it connects and disconnects.
+- That Android lists your headset's microphone before a call or recording starts. It did on the test phone, as the app does not record without it; other phones and headsets are unchecked. That the row turns green and back when the headset connects and disconnects is not confirmed.
 - That the recording really comes from the headset and not the phone's microphone. Check by listening.
 - Music quality while recording. Most headsets switch to call quality (mono) when the microphone opens, so the music in the helmet will sound like a call for the whole track. LE Audio headsets may not.
-- Bluetooth delay (often 100 to 300 ms, unmeasured) and the error in the audio start stamp, so how well `video_minus_audio_start_ms` lines up. A clap at the start stays the reliable check. One measurement is below; it is not enough to trust the number.
+- How well `video_minus_audio_start_ms` lines up in general. It includes neither the Bluetooth delay (often 100 to 300 ms, not measured on its own) nor the error in the audio start stamp. The one measurement above found it about 130 ms short; that is not enough to trust the number. A clap at the start stays the reliable check.
 - Android 11 and older: the headset link opens asynchronously, so the first moments may be silent.
 - Whether DJI Mimo can take a separate audio track. Assume not: mix in another editor.
 - A track started from the watch while the phone is in a pocket (see above).
