@@ -7,6 +7,20 @@ Track logger for the DJI Osmo Nano, for any sport. It starts and stops the camer
 > [!WARNING]
 > Unofficial. Not affiliated with, endorsed by or sponsored by DJI or Garmin. Not for safety-critical use. Never operate your phone while recording: start the track before you move off.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/phone-ready.png" width="250" alt="Phone, ready to track: GPS status, a Start tracking button and the camera card">
+  <img src="docs/screenshots/phone-recording.png" width="250" alt="Phone, recording: speed, elapsed time, sensor status and a Stop tracking button">
+  <img src="docs/screenshots/phone-tracks.png" width="250" alt="Phone, saved tracks: route preview, distance, top speed and share buttons">
+</p>
+<p>
+  <img src="docs/screenshots/watch-ready.png" width="200" alt="Watch, ready: camera status and a Start tracking button">
+  <img src="docs/screenshots/watch-recording.png" width="200" alt="Watch, recording: GPS and camera status, elapsed time and a Hold to stop button">
+</p>
+
+These were drawn from the app's own screens by a test tool with made-up data. They are not photos of a real phone or watch.
+
 ## What it does
 
 - Finds and pairs the camera, then starts and stops it with the track. If the link drops it reconnects in the background and still stops the camera at the end. A camera that becomes ready after the track started joins late.
